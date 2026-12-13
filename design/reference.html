@@ -1,0 +1,2712 @@
+<title>BharatPulse Mobile — Daily Market &amp; Panchangam Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for CSV & XLSX Live Feed Import/Export in Admin Console -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 2px 12px -2px rgba(15, 23, 42, 0.06), 0 1px 4px -1px rgba(15, 23, 42, 0.04)',
+            'glow': '0 8px 24px -4px rgba(79, 70, 229, 0.22)',
+            'phone': '0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 10px #0f172a, 0 0 0 12px #334155',
+            'tile': '0 6px 16px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.85)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle scrollbars for smooth mobile viewport */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Hide horizontal scrollbar on compact icon strip & ad strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.15); }
+    }
+    .animate-pulse-dot {
+      animation: pulseRing 1.8s infinite ease-in-out;
+    }
+
+    @keyframes marqueeSlow {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-ticker {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: marqueeSlow 26s linear infinite;
+    }
+    .animate-ticker:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes adScrollMarquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-ad-scroll {
+      display: flex;
+      width: max-content;
+      animation: adScrollMarquee 32s linear infinite;
+    }
+    .ad-scroll-container:hover .animate-ad-scroll,
+    .ad-scroll-container.paused .animate-ad-scroll {
+      animation-play-state: paused;
+    }
+
+    /* Tactile glass sheen on app icon tiles */
+    .app-icon-tile {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .app-icon-tile::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -60%;
+      width: 55%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      transform: rotate(22deg);
+      transition: left 0.45s ease;
+      pointer-events: none;
+    }
+    .app-icon-tile:hover::after {
+      left: 130%;
+    }
+    .app-icon-tile:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="bg-slate-200/80 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-screen flex flex-col items-center justify-start sm:py-4">
+
+  <!-- Toast Notification Container (replaces alert()) -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- Desktop Frame Mode Switcher Bar (Visible on sm+ screens so user can preview Mobile Phone Frame vs Wide Responsive Mobile) -->
+  <div class="hidden sm:flex items-center justify-between w-full max-w-[440px] mb-2.5 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs shadow-md backdrop-blur-md">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span class="font-semibold tracking-tight">BharatPulse Mobile App</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button
+        id="btnToggleFrameMode"
+        onclick="toggleDesktopFrameMode()"
+        class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-indigo-300 transition"
+      >
+        Expand Width
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE APPLICATION SHELL (Phone Frame on Desktop, Full-Screen Mobile) -->
+  <!-- ===================================================================== -->
+  <div
+    id="appShell"
+    class="w-full sm:w-[430px] h-screen sm:h-[840px] sm:max-h-[90vh] bg-slate-50 sm:rounded-[38px] sm:shadow-phone flex flex-col overflow-hidden relative border-x sm:border-0 border-slate-200 transition-all duration-300"
+  >
+    <!-- Simulated Mobile Status Bar (Decorative on Desktop Frame) -->
+    <div class="hidden sm:flex items-center justify-between px-6 pt-2.5 pb-1 bg-slate-900 text-white text-[11px] font-semibold select-none shrink-0">
+      <span>9:41 AM</span>
+      <div class="w-24 h-4 bg-black rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <span>5G</span>
+        <span class="inline-block w-4 h-2.5 border border-white/80 rounded-[3px] p-[1px]">
+          <span class="block w-full h-full bg-emerald-400 rounded-[1px]"></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PORTAL HEADER & ROLE SWITCHER                                       -->
+    <!-- =================================================================== -->
+    <header class="bg-slate-900 text-white px-4 pt-3 pb-3 shrink-0 z-30 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <!-- App Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-emerald-400 flex items-center justify-center text-white shadow-md shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-extrabold tracking-tight truncate">
+              BharatPulse Mobile
+            </h1>
+            <p id="headerSubtitle" class="text-[11px] text-slate-300 truncate flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+              <span id="datasetDateBadge">Wed, Dec 9, 2026</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Portal Switcher Pill: User Console vs Admin Portal -->
+        <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700/80 shrink-0">
+          <button
+            id="switchUserBtn"
+            onclick="switchPortal('USER')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-indigo-600 text-white shadow-xs"
+          >
+            User
+          </button>
+          <button
+            id="switchAdminBtn"
+            onclick="switchPortal('ADMIN')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-300 hover:text-white flex items-center gap-1"
+          >
+            <svg id="adminLockIcon" class="w-3 h-3 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+            <span id="adminSwitchLabel">Admin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Broadcast Ticker Banner (Controlled by Admin Console) -->
+      <div id="broadcastBannerWrapper" class="mt-2.5 bg-indigo-950/90 border border-indigo-700/60 rounded-lg px-2.5 py-1 overflow-hidden flex items-center gap-2">
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold uppercase tracking-wider shrink-0">
+          LIVE
+        </span>
+        <div class="overflow-hidden flex-1 text-[11px] text-indigo-100 font-medium">
+          <div id="broadcastTickerText" class="animate-ticker">
+            <span>Rates updated for Dec 9, 2026 • Gold 24K ₹1,30,490/10g • Sensex 84,512.45 (+0.13%) • Amritakalam 11:12 AM – 12:59 PM IST &nbsp;&nbsp;&bull;&nbsp;&nbsp;</span>
+            <span>Rates updated for Dec 9, 2026 • Gold 24K ₹1,30,490/10g • Sensex 84,512.45 (+0.13%) • Amritakalam 11:12 AM – 12:59 PM IST &nbsp;&nbsp;&bull;&nbsp;&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: SEPARATE USER CONSOLE (Consumer Read-Only Mobile App)       -->
+    <!-- =================================================================== -->
+    <div id="userConsoleView" class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+
+      <!-- User Top Search & Slow-Scroll Bar -->
+      <div class="bg-white border-b border-slate-200/80 px-3.5 py-2.5 space-y-2 shrink-0 z-20">
+        <!-- Search Input Row -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+            </div>
+            <input
+              id="userSearchInput"
+              type="text"
+              placeholder="Search Fuel, Gold, Stocks, News..."
+              oninput="handleUserSearch(this.value)"
+              class="w-full pl-9 pr-16 py-2 text-xs font-medium bg-slate-100/90 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 focus:bg-white transition"
+            />
+            <div class="absolute inset-y-0 right-1.5 flex items-center gap-1">
+              <button
+                id="userClearSearchBtn"
+                onclick="clearUserSearch()"
+                class="hidden p-1 text-slate-400 hover:text-slate-600"
+                title="Clear search"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+              <button
+                id="userSearchScopeBtn"
+                onclick="toggleUserSearchScope()"
+                class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white border border-slate-200 text-slate-600"
+              >
+                Tab
+              </button>
+            </div>
+          </div>
+
+          <!-- Slow Scroll Toggle Pill -->
+          <button
+            id="slowScrollToggleBtn"
+            onclick="toggleSlowScroll()"
+            class="px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 transition shrink-0 shadow-2xs"
+            title="Auto slow-scroll the data feed"
+          >
+            <span id="slowScrollDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="slowScrollLabel">Slow Scroll</span>
+          </button>
+        </div>
+
+        <!-- Slow Scroll Speed & Progress Controls (Revealed when Slow Scroll is ON) -->
+        <div id="slowScrollControlsBar" class="hidden bg-indigo-50 border border-indigo-200/80 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-900">
+            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
+            <span id="slowScrollStatusText">Auto-scrolling (touch to pause)</span>
+          </div>
+          <div class="flex items-center gap-1 bg-white rounded-lg p-0.5 border border-indigo-200 text-[10px] font-bold">
+            <button onclick="setScrollSpeed(0.45)" data-speed="0.45" class="speed-btn px-2 py-0.5 rounded text-slate-600">0.5x</button>
+            <button onclick="setScrollSpeed(0.9)" data-speed="0.9" class="speed-btn px-2 py-0.5 rounded bg-indigo-600 text-white">1x</button>
+            <button onclick="setScrollSpeed(1.8)" data-speed="1.8" class="speed-btn px-2 py-0.5 rounded text-slate-600">2x</button>
+          </div>
+        </div>
+
+        <!-- Thin Scroll Progress Line -->
+        <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
+          <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-500 w-0 transition-all duration-75"></div>
+        </div>
+      </div>
+
+      <!-- User Main Scrollable Content Viewport -->
+      <div id="userScrollViewport" class="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar pb-20">
+
+        <!-- TAB A: HOME ICONS + SCROLLING ADS + ACTIVE DATA FEED -->
+        <div id="userTabHome" class="p-3.5 space-y-3.5">
+
+          <!-- All 12 Category Icons Grid Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
+                  12 Daily Categories
+                </span>
+                <span id="userTotalRecordsPill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                  245 items
+                </span>
+              </div>
+              <button
+                onclick="toggleUserIconStrip()"
+                id="btnUserIconMode"
+                class="text-[11px] font-bold text-indigo-600 hover:underline"
+              >
+                Compact Strip
+              </button>
+            </div>
+
+            <!-- Quick Jump Hot-Pills for Multi-Value Categories -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 border-b border-slate-100">
+              <button onclick="selectUserCategory('Fuel Prices', true)" class="px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200/70 text-[10px] font-bold whitespace-nowrap">⛽ Fuel</button>
+              <button onclick="selectUserCategory('Gold & Silver', true)" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 text-[10px] font-bold whitespace-nowrap">🥇 Gold/Silver</button>
+              <button onclick="selectUserCategory('Vegetable Prices', true)" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-bold whitespace-nowrap">🥦 6 Veg Rates</button>
+              <button onclick="selectUserCategory('Top 100 Stocks', true)" class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70 text-[10px] font-bold whitespace-nowrap">📈 Top 100</button>
+              <button onclick="selectUserCategory('Panchangam', true)" class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200/70 text-[10px] font-bold whitespace-nowrap">🕉️ Panchangam</button>
+            </div>
+
+            <!-- 12 Icons Container -->
+            <div id="userCategoryIconsGrid" class="grid grid-cols-3 gap-2.5 transition-all">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+
+          <!-- DEDICATED SCROLLING ADVERTISEMENT DIVISION -->
+          <section
+            id="scrollingAdSection"
+            aria-label="Sponsored Promotions"
+            class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl border border-indigo-500/30 shadow-glow overflow-hidden text-white"
+          >
+            <div class="px-3.5 pt-2.5 pb-1.5 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[9px] font-extrabold uppercase tracking-wider">
+                  Sponsored
+                </span>
+                <span class="text-[11px] font-bold text-indigo-100 tracking-tight">Partner Offers &amp; Alerts</span>
+              </div>
+              <button
+                id="btnToggleAdScroll"
+                onclick="toggleAdScrollPause()"
+                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-indigo-200 transition"
+              >
+                Pause Ads
+              </button>
+            </div>
+
+            <!-- Continuous Smooth Horizontal Scrolling Ad Strip -->
+            <div id="adScrollContainer" class="ad-scroll-container py-2 px-2 overflow-hidden">
+              <div id="adMarqueeTrack" class="animate-ad-scroll gap-2.5">
+                <!-- Populated dynamically via JS (duplicated seamlessly for infinite loop) -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Active Category Header, Value-Mode Toggle & Sub-Filter Pills -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft overflow-hidden">
+            <div class="px-3.5 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-gradient-to-r from-white to-slate-50">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="userActiveCatIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs"></div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h2 id="userActiveCatTitle" class="text-sm font-extrabold text-slate-900 truncate">Fuel Prices</h2>
+                    <span id="userActiveMatchBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">10</span>
+                  </div>
+                  <p id="userActiveCatSubtitle" class="text-[11px] text-slate-500 truncate">
+                    Petrol, Diesel, CNG &amp; Auto LPG rates
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  onclick="toggleUserValueViewMode()"
+                  id="btnUserValueMode"
+                  class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
+                  title="Switch between All Values Grid Cards and Compact Table"
+                >
+                  Grid View
+                </button>
+                <button
+                  onclick="selectUserCategory('ALL')"
+                  id="btnUserAllSheets"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition"
+                >
+                  All 12
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic Sub-Filter & Column/Value Chips -->
+            <div id="userSubFilterBar" class="hidden px-3.5 py-2 bg-slate-50/70 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <!-- Pills injected via JS -->
+            </div>
+
+            <!-- Mobile Cards / Multi-Value Grid / Table Output -->
+            <div id="userDataRenderTarget" class="divide-y divide-slate-100">
+              <!-- Data rendered here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: BOOKMARKED / WATCHLIST ITEMS -->
+        <div id="userTabSaved" class="hidden p-3.5 space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-soft flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">My Saved Watchlist</h2>
+              <p class="text-[11px] text-slate-500">Tap the star icon on any market item to pin it here</p>
+            </div>
+            <span id="savedCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">0</span>
+          </div>
+          <div id="savedItemsContainer" class="space-y-2.5">
+            <!-- Saved items rendered here -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Mobile Bottom Tab Navigation (User Console) -->
+      <nav class="bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 shrink-0 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
+        <button
+          onclick="switchUserBottomTab('ICONS')"
+          id="navBtnIcons"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-600 bg-indigo-50/80 font-bold transition"
+        >
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span class="text-[10px]">12 Icons</span>
+        </button>
+
+        <button
+          onclick="switchUserBottomTab('FEED')"
+          id="navBtnFeed"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition"
+        >
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+          </svg>
+          <span class="text-[10px]">Live Data</span>
+        </button>
+
+        <button
+          onclick="focusUserSearchTab()"
+          id="navBtnSearch"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition"
+        >
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <span class="text-[10px]">Search All</span>
+        </button>
+
+        <button
+          onclick="switchUserBottomTab('SAVED')"
+          id="navBtnSaved"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition relative"
+        >
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+          </svg>
+          <span class="text-[10px]">Saved</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: SEPARATE ADMIN LOGIN GATE                                   -->
+    <!-- =================================================================== -->
+    <div id="adminLoginView" class="hidden flex-1 flex flex-col justify-between p-5 bg-gradient-to-b from-slate-900 via-slate-900 to-indigo-950 text-white overflow-y-auto custom-scrollbar">
+      <div class="space-y-5 my-auto">
+        <!-- Shield Badge -->
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center mx-auto shadow-lg">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-extrabold tracking-tight">Admin Portal Login</h2>
+          <p class="text-xs text-slate-300 max-w-xs mx-auto">
+            Authorized personnel only. Manage daily market rates, upload Excel sheets, and publish live alerts to the User Console.
+          </p>
+        </div>
+
+        <!-- Auth Mode Tabs: Credentials vs 4-Digit Quick PIN -->
+        <div class="bg-slate-800/80 p-1 rounded-xl grid grid-cols-2 gap-1 border border-slate-700">
+          <button
+            id="authTabCreds"
+            onclick="switchAuthMethod('CREDS')"
+            class="py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition"
+          >
+            Email &amp; Password
+          </button>
+          <button
+            id="authTabPin"
+            onclick="switchAuthMethod('PIN')"
+            class="py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition"
+          >
+            4-Digit Admin PIN
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="adminLoginForm" onsubmit="handleAdminLoginSubmit(event)" class="space-y-3.5 bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl">
+          <div id="credsFields" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Admin Email</label>
+              <input
+                id="adminEmailInput"
+                type="email"
+                value="admin@bharatpulse.in"
+                placeholder="admin@bharatpulse.in"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-400"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Password</label>
+              <input
+                id="adminPasswordInput"
+                type="password"
+                value="Admin@2026"
+                placeholder="Enter admin password"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-400"
+              />
+            </div>
+          </div>
+
+          <div id="pinFields" class="hidden space-y-2 text-center">
+            <label class="block text-[11px] font-semibold text-slate-300">Enter 4-Digit Security PIN</label>
+            <input
+              id="adminPinInput"
+              type="password"
+              maxlength="4"
+              inputmode="numeric"
+              placeholder="••••"
+              class="w-40 mx-auto text-center tracking-[0.6em] text-lg font-extrabold px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white focus:outline-none focus:border-indigo-400"
+            />
+          </div>
+
+          <!-- Error Box -->
+          <div id="adminLoginError" class="hidden text-xs text-rose-300 bg-rose-950/80 border border-rose-700/70 rounded-xl px-3 py-2">
+            Invalid credentials. Use demo credentials below.
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white text-xs font-extrabold tracking-wide shadow-lg transition"
+          >
+            Unlock Admin Console
+          </button>
+
+          <!-- One-Tap Demo Fill Helper -->
+          <div class="pt-2 border-t border-slate-700/70 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Demo: <strong class="text-slate-200">Admin@2026</strong> / PIN <strong class="text-slate-200">2026</strong></span>
+            <button type="button" onclick="autoFillDemoAdmin()" class="text-indigo-400 hover:text-indigo-300 font-bold underline">
+              Auto-Fill
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Back to Public User Console -->
+      <button
+        onclick="switchPortal('USER')"
+        class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 transition flex items-center justify-center gap-1.5 mt-4"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+        <span>Return to Public User Console</span>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: SEPARATE ADMIN CONSOLE (Authenticated CRUD, Excel & Ticker) -->
+    <!-- =================================================================== -->
+    <div id="adminConsoleView" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-100">
+
+      <!-- Admin Status Strip -->
+      <div class="bg-amber-500 text-slate-950 px-3.5 py-2 flex items-center justify-between text-xs font-extrabold shrink-0">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+          <span>ADMIN CONSOLE • LIVE EDIT MODE</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchPortal('USER')" class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">
+            Preview User
+          </button>
+          <button onclick="logoutAdmin()" class="px-2 py-0.5 rounded bg-rose-700 text-white text-[10px] font-bold">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Navigation Tabs -->
+      <div class="bg-white border-b border-slate-200 px-2.5 py-2 grid grid-cols-4 gap-1 shrink-0">
+        <button
+          id="adminTabBtnManage"
+          onclick="switchAdminTab('MANAGE')"
+          class="py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition"
+        >
+          Edit Rows
+        </button>
+        <button
+          id="adminTabBtnLiveFeed"
+          onclick="switchAdminTab('LIVEFEED')"
+          class="py-1.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition"
+        >
+          CSV/XLSX Feed
+        </button>
+        <button
+          id="adminTabBtnAds"
+          onclick="switchAdminTab('ADS')"
+          class="py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+        >
+          Ad Scroll
+        </button>
+        <button
+          id="adminTabBtnBroadcast"
+          onclick="switchAdminTab('BROADCAST')"
+          class="py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+        >
+          Ticker
+        </button>
+      </div>
+
+      <!-- Admin Scrollable Workspace -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-3.5 space-y-3.5">
+
+        <!-- ADMIN PANEL 1: CATEGORY CRUD MANAGER -->
+        <div id="adminPanelManage" class="space-y-3">
+          <!-- Category Selector & Add Row Button -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                Select Category Sheet
+              </label>
+              <span id="adminCategoryRowCount" class="text-[11px] font-bold text-indigo-600">10 rows</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select
+                id="adminCategorySelect"
+                onchange="selectAdminCategory(this.value)"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:border-indigo-500"
+              >
+                <!-- Populated by JS -->
+              </select>
+              <button
+                onclick="toggleAddRowForm()"
+                class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition shadow-2xs"
+              >
+                + Add Row
+              </button>
+            </div>
+
+            <!-- Admin Search Filter -->
+            <input
+              id="adminRowSearchInput"
+              type="text"
+              placeholder="Filter rows in selected sheet..."
+              oninput="renderAdminTable()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <!-- Dynamic Add New Row Form (Collapsible) -->
+          <form id="adminAddRowForm" onsubmit="handleAdminAddRow(event)" class="hidden bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-emerald-900">Add New Record</h3>
+              <button type="button" onclick="toggleAddRowForm()" class="text-xs font-bold text-emerald-700">Close</button>
+            </div>
+            <div id="adminAddRowFields" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Fields generated dynamically from active category columns -->
+            </div>
+            <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition">
+              Save &amp; Publish to User Console
+            </button>
+          </form>
+
+          <!-- Editable Records List -->
+          <div id="adminRecordsContainer" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- ADMIN PANEL 2: LIVE FEED UPDATE (.CSV / .XLSX) WITH PREVIEW & COMMIT MODES -->
+        <div id="adminPanelLiveFeed" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-900">Live Feed Update (.CSV / .XLSX)</h3>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">LIVE SYNC</span>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Upload a <strong class="text-slate-700">.csv</strong> or <strong class="text-slate-700">.xlsx</strong> file to push live rate/news/stock updates directly to the User Console.
+            </p>
+
+            <!-- Target Sheet & Commit Strategy -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Target Category (for CSV / Single Sheet)</label>
+                <select
+                  id="liveFeedTargetCat"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"
+                >
+                  <!-- Populated via JS -->
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Update Mode</label>
+                <select
+                  id="liveFeedCommitMode"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"
+                >
+                  <option value="AUTO">Auto-Route (All 12 Sheets / Smart Match)</option>
+                  <option value="REPLACE">Replace Target Category Rows</option>
+                  <option value="APPEND">Append Rows to Target Category</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- File Drop / Picker for .CSV and .XLSX -->
+            <label
+              for="adminLiveFeedFileInput"
+              class="cursor-pointer border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/50 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-1.5 transition"
+            >
+              <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+              </svg>
+              <span class="text-xs font-extrabold text-emerald-950">Tap to Upload .CSV or .XLSX Live Feed</span>
+              <span id="liveFeedSelectedFileName" class="text-[11px] text-slate-500">Supports comma/tab CSV &amp; multi-sheet Excel workbooks</span>
+            </label>
+            <input id="adminLiveFeedFileInput" type="file" accept=".csv,.xlsx,.xls,text/csv" class="hidden" onchange="handleLiveFeedFileSelect(event)" />
+
+            <!-- Live Feed Staged Preview Box -->
+            <div id="liveFeedPreviewCard" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="liveFeedPreviewSummary" class="text-[11px] font-extrabold text-slate-800">0 sheets ready</span>
+                <button type="button" onclick="clearStagedLiveFeed()" class="text-[10px] font-bold text-rose-600">Clear</button>
+              </div>
+              <div id="liveFeedPreviewRows" class="max-h-36 overflow-y-auto custom-scrollbar text-[10px] font-mono bg-white border border-slate-200 rounded-lg p-2 space-y-1 text-slate-700"></div>
+              <button
+                type="button"
+                onclick="publishStagedLiveFeed()"
+                class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition"
+              >
+                Push Live Feed to User Console Now
+              </button>
+            </div>
+          </div>
+
+          <!-- Sample CSV Download + Export + Reset -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2.5">
+            <h3 class="text-sm font-extrabold text-slate-900">Templates, Export &amp; Reset</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                onclick="downloadSampleCsvTemplate()"
+                class="py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition"
+              >
+                Download Sample .CSV
+              </button>
+              <button
+                onclick="exportUpdatedWorkbook()"
+                class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+              >
+                Export Full .XLSX
+              </button>
+            </div>
+            <button
+              onclick="resetToDefaultDataset()"
+              class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition"
+            >
+              Reset to Dec 9, 2026 Default Workbook
+            </button>
+          </div>
+        </div>
+
+        <!-- ADMIN PANEL 3: SCROLLING ADVERTISEMENT DIVISION MANAGER -->
+        <div id="adminPanelAds" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Scrolling Advertisement Division</h3>
+            <p class="text-xs text-slate-500">
+              Add or remove sponsored promo cards that continuously scroll across the User Console.
+            </p>
+            <form onsubmit="handleAdminAddAd(event)" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="text-[11px] font-extrabold text-slate-800">+ New Sponsored Ad Card</div>
+              <input id="newAdBadge" type="text" placeholder="Badge (e.g., GOLD OFFER, EV DEAL)" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+              <input id="newAdTitle" type="text" placeholder="Headline (e.g., Zero Making Charges on 22K Gold)" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+              <input id="newAdSub" type="text" placeholder="Subtext / Offer code (e.g., Valid today • Code PULSE26)" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+              <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+                Add to Scrolling Ad Strip
+              </button>
+            </form>
+            <div id="adminAdsList" class="space-y-2">
+              <!-- Active ads rendered here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN PANEL 4: LIVE TICKER & DATE BROADCAST -->
+        <div id="adminPanelBroadcast" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">User Console Live Broadcast Ticker</h3>
+            <p class="text-xs text-slate-500">
+              Update the scrolling headline banner shown at the top of every User Console screen.
+            </p>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Display Date Label</label>
+              <input
+                id="adminDateLabelInput"
+                type="text"
+                value="Wed, Dec 9, 2026"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Scrolling Alert Message</label>
+              <textarea
+                id="adminTickerInput"
+                rows="3"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+              >Rates updated for Dec 9, 2026 • Gold 24K ₹1,30,490/10g • Sensex 84,512.45 (+0.13%) • Amritakalam 11:12 AM – 12:59 PM IST</textarea>
+            </div>
+            <button
+              onclick="saveBroadcastSettings()"
+              class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition"
+            >
+              Publish Broadcast to User Console
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATASET (Complete 245 Rows across all 12 Sheets - Dec 9, 2026)
+    // =========================================================================
+    const DEFAULT_MARKET_DATA = {
+      "Fuel Prices": {
+        "columns": ["Date", "State / UT", "City", "Petrol (₹/L)", "Diesel (₹/L)", "CNG (₹/Kg)", "Auto LPG (₹/L)"],
+        "rows": [
+          {"Date": "2026-12-09", "State / UT": "Delhi", "City": "New Delhi", "Petrol (₹/L)": "102.12", "Diesel (₹/L)": "95.2", "CNG (₹/Kg)": "86.98", "Auto LPG (₹/L)": "64.8"},
+          {"Date": "2026-12-09", "State / UT": "Maharashtra", "City": "Mumbai", "Petrol (₹/L)": "111.21", "Diesel (₹/L)": "97.83", "CNG (₹/Kg)": "91.5", "Auto LPG (₹/L)": "65.38"},
+          {"Date": "2026-12-09", "State / UT": "Telangana", "City": "Hyderabad", "Petrol (₹/L)": "107.41", "Diesel (₹/L)": "95.65", "CNG (₹/Kg)": "93.0", "Auto LPG (₹/L)": "66.1"},
+          {"Date": "2026-12-09", "State / UT": "Karnataka", "City": "Bengaluru", "Petrol (₹/L)": "102.86", "Diesel (₹/L)": "88.94", "CNG (₹/Kg)": "89.5", "Auto LPG (₹/L)": "63.4"},
+          {"Date": "2026-12-09", "State / UT": "Tamil Nadu", "City": "Chennai", "Petrol (₹/L)": "100.75", "Diesel (₹/L)": "92.34", "CNG (₹/Kg)": "90.2", "Auto LPG (₹/L)": "58.78"},
+          {"Date": "2026-12-09", "State / UT": "West Bengal", "City": "Kolkata", "Petrol (₹/L)": "104.95", "Diesel (₹/L)": "91.76", "CNG (₹/Kg)": "88.4", "Auto LPG (₹/L)": "57.26"},
+          {"Date": "2026-12-09", "State / UT": "Gujarat", "City": "Ahmedabad", "Petrol (₹/L)": "94.44", "Diesel (₹/L)": "90.11", "CNG (₹/Kg)": "82.15", "Auto LPG (₹/L)": "61.5"},
+          {"Date": "2026-12-09", "State / UT": "Rajasthan", "City": "Jaipur", "Petrol (₹/L)": "104.88", "Diesel (₹/L)": "90.36", "CNG (₹/Kg)": "91.1", "Auto LPG (₹/L)": "63.9"},
+          {"Date": "2026-12-09", "State / UT": "Uttar Pradesh", "City": "Lucknow", "Petrol (₹/L)": "94.65", "Diesel (₹/L)": "87.76", "CNG (₹/Kg)": "89.25", "Auto LPG (₹/L)": "62.4"},
+          {"Date": "2026-12-09", "State / UT": "Bihar", "City": "Patna", "Petrol (₹/L)": "105.18", "Diesel (₹/L)": "92.04", "CNG (₹/Kg)": "90.8", "Auto LPG (₹/L)": "64.2"}
+        ]
+      },
+      "Chicken & Meat": {
+        "columns": ["Date", "State", "City", "Item", "Cut / Variety", "Unit", "Market Rate (₹)"],
+        "rows": [
+          {"Date": "2026-12-09", "State": "Telangana", "City": "Hyderabad", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "220"},
+          {"Date": "2026-12-09", "State": "Telangana", "City": "Hyderabad", "Item": "Chicken", "Cut / Variety": "Skinless Dressed", "Unit": "1 Kg", "Market Rate (₹)": "270"},
+          {"Date": "2026-12-09", "State": "Telangana", "City": "Hyderabad", "Item": "Chicken", "Cut / Variety": "Boneless", "Unit": "1 Kg", "Market Rate (₹)": "405"},
+          {"Date": "2026-12-09", "State": "Telangana", "City": "Hyderabad", "Item": "Mutton", "Cut / Variety": "Goat Meat (With Bone)", "Unit": "1 Kg", "Market Rate (₹)": "805"},
+          {"Date": "2026-12-09", "State": "Telangana", "City": "Hyderabad", "Item": "Mutton", "Cut / Variety": "Goat Boneless", "Unit": "1 Kg", "Market Rate (₹)": "1000"},
+          {"Date": "2026-12-09", "State": "Telangana", "City": "Hyderabad", "Item": "Fish", "Cut / Variety": "Rohu / Catla", "Unit": "1 Kg", "Market Rate (₹)": "175"},
+          {"Date": "2026-12-09", "State": "Telangana", "City": "Hyderabad", "Item": "Fish", "Cut / Variety": "Pomfret", "Unit": "1 Kg", "Market Rate (₹)": "645"},
+          {"Date": "2026-12-09", "State": "Karnataka", "City": "Bengaluru", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "240"},
+          {"Date": "2026-12-09", "State": "Tamil Nadu", "City": "Chennai", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "210"},
+          {"Date": "2026-12-09", "State": "Maharashtra", "City": "Mumbai", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "250"},
+          {"Date": "2026-12-09", "State": "Maharashtra", "City": "Pune", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "250"},
+          {"Date": "2026-12-09", "State": "Delhi", "City": "New Delhi", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "240"},
+          {"Date": "2026-12-09", "State": "West Bengal", "City": "Kolkata", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "200"},
+          {"Date": "2026-12-09", "State": "Andhra Pradesh", "City": "Vijayawada", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "220"},
+          {"Date": "2026-12-09", "State": "Andhra Pradesh", "City": "Visakhapatnam", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "220"},
+          {"Date": "2026-12-09", "State": "Gujarat", "City": "Ahmedabad", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "220"},
+          {"Date": "2026-12-09", "State": "Uttar Pradesh", "City": "Lucknow", "Item": "Chicken", "Cut / Variety": "Broiler Live", "Unit": "1 Kg", "Market Rate (₹)": "230"}
+        ]
+      },
+      "Gold & Silver": {
+        "columns": ["Date", "Region / Benchmark", "Metal", "Purity / Hallmark", "Unit", "Rate (₹)"],
+        "rows": [
+          {"Date": "2026-12-09", "Region / Benchmark": "All-India Retail (Bullions)", "Metal": "Gold", "Purity / Hallmark": "24 Karat (999)", "Unit": "10 Grams", "Rate (₹)": "130490"},
+          {"Date": "2026-12-09", "Region / Benchmark": "All-India Retail (Bullions)", "Metal": "Gold", "Purity / Hallmark": "22 Karat (916)", "Unit": "10 Grams", "Rate (₹)": "119616"},
+          {"Date": "2026-12-09", "Region / Benchmark": "All-India Retail (Bullions)", "Metal": "Gold", "Purity / Hallmark": "18 Karat (750)", "Unit": "10 Grams", "Rate (₹)": "97868"},
+          {"Date": "2026-12-09", "Region / Benchmark": "IBJA PM Closing (Excl. GST)", "Metal": "Gold", "Purity / Hallmark": "999 Purity", "Unit": "10 Grams", "Rate (₹)": "128701"},
+          {"Date": "2026-12-09", "Region / Benchmark": "IBJA PM Closing (Excl. GST)", "Metal": "Gold", "Purity / Hallmark": "916 Purity (22K)", "Unit": "10 Grams", "Rate (₹)": "117890"},
+          {"Date": "2026-12-09", "Region / Benchmark": "MCX Futures Benchmark", "Metal": "Gold", "Purity / Hallmark": "999 Purity", "Unit": "10 Grams", "Rate (₹)": "130362"},
+          {"Date": "2026-12-09", "Region / Benchmark": "All-India Retail (Bullions)", "Metal": "Silver", "Purity / Hallmark": "999 Fine Silver", "Unit": "1 Kilogram", "Rate (₹)": "161230"},
+          {"Date": "2026-12-09", "Region / Benchmark": "IBJA PM Closing (Excl. GST)", "Metal": "Silver", "Purity / Hallmark": "999 Purity", "Unit": "1 Kilogram", "Rate (₹)": "155650"},
+          {"Date": "2026-12-09", "Region / Benchmark": "MCX Futures Benchmark", "Metal": "Silver", "Purity / Hallmark": "999 Purity", "Unit": "1 Kilogram", "Rate (₹)": "161434"},
+          {"Date": "2026-12-09", "Region / Benchmark": "IBJA PM Closing (Excl. GST)", "Metal": "Platinum", "Purity / Hallmark": "999 Purity", "Unit": "10 Grams", "Rate (₹)": "48050"}
+        ]
+      },
+      "Grocery & Rice": {
+        "columns": ["Date", "State / City", "Category", "Commodity / Brand", "Unit", "Retail Rate (₹)"],
+        "rows": [
+          {"Date": "2026-12-09", "State / City": "Karnataka (State Avg)", "Category": "Rice", "Commodity / Brand": "Common / Medium Rice", "Unit": "1 Kg", "Retail Rate (₹)": "73.64"},
+          {"Date": "2026-12-09", "State / City": "Tamil Nadu (State Avg)", "Category": "Rice", "Commodity / Brand": "Common / Medium Rice", "Unit": "1 Kg", "Retail Rate (₹)": "69.08"},
+          {"Date": "2026-12-09", "State / City": "Goa (State Avg)", "Category": "Rice", "Commodity / Brand": "Common / Medium Rice", "Unit": "1 Kg", "Retail Rate (₹)": "68.1"},
+          {"Date": "2026-12-09", "State / City": "Telangana (State Avg)", "Category": "Rice", "Commodity / Brand": "Common / Medium Rice", "Unit": "1 Kg", "Retail Rate (₹)": "66.32"},
+          {"Date": "2026-12-09", "State / City": "Gujarat (State Avg)", "Category": "Rice", "Commodity / Brand": "Common / Medium Rice", "Unit": "1 Kg", "Retail Rate (₹)": "38.56"},
+          {"Date": "2026-12-09", "State / City": "Bihar (State Avg)", "Category": "Rice", "Commodity / Brand": "Common / Medium Rice", "Unit": "1 Kg", "Retail Rate (₹)": "40.06"},
+          {"Date": "2026-12-09", "State / City": "Assam (State Avg)", "Category": "Rice", "Commodity / Brand": "Common / Medium Rice", "Unit": "1 Kg", "Retail Rate (₹)": "38.05"},
+          {"Date": "2026-12-09", "State / City": "All-India Mandi Avg", "Category": "Rice", "Commodity / Brand": "Basmati / Fine Variety", "Unit": "1 Quintal (100 Kg)", "Retail Rate (₹)": "10600.0"},
+          {"Date": "2026-12-09", "State / City": "Hyderabad (Telangana)", "Category": "Dairy", "Commodity / Brand": "Vijaya Standardised Milk", "Unit": "1 Litre", "Retail Rate (₹)": "70.0"},
+          {"Date": "2026-12-09", "State / City": "Hyderabad (Telangana)", "Category": "Dairy", "Commodity / Brand": "Vijaya Whole Milk", "Unit": "1 Litre", "Retail Rate (₹)": "80.0"},
+          {"Date": "2026-12-09", "State / City": "Hyderabad (Telangana)", "Category": "Dairy", "Commodity / Brand": "Heritage Toned Milk", "Unit": "1 Litre", "Retail Rate (₹)": "54.0"},
+          {"Date": "2026-12-09", "State / City": "Hyderabad (Telangana)", "Category": "Poultry", "Commodity / Brand": "Eggs (NECC Wholesale)", "Unit": "100 Eggs", "Retail Rate (₹)": "545.0"},
+          {"Date": "2026-12-09", "State / City": "Hyderabad (Telangana)", "Category": "Poultry", "Commodity / Brand": "Eggs (Retail)", "Unit": "1 Dozen (12)", "Retail Rate (₹)": "65.0"}
+        ]
+      },
+      "LPG & Gas": {
+        "columns": ["Date", "State / UT", "Reference City", "Domestic 14.2 Kg (₹)", "Commercial 19 Kg (₹)"],
+        "rows": [
+          {"Date": "2026-12-09", "State / UT": "Delhi", "Reference City": "New Delhi", "Domestic 14.2 Kg (₹)": "942.0", "Commercial 19 Kg (₹)": "2840.0"},
+          {"Date": "2026-12-09", "State / UT": "Maharashtra", "Reference City": "Mumbai", "Domestic 14.2 Kg (₹)": "941.5", "Commercial 19 Kg (₹)": "2775.0"},
+          {"Date": "2026-12-09", "State / UT": "West Bengal", "Reference City": "Kolkata", "Domestic 14.2 Kg (₹)": "968.0", "Commercial 19 Kg (₹)": "2983.0"},
+          {"Date": "2026-12-09", "State / UT": "Tamil Nadu", "Reference City": "Chennai", "Domestic 14.2 Kg (₹)": "957.5", "Commercial 19 Kg (₹)": "3012.0"},
+          {"Date": "2026-12-09", "State / UT": "Telangana", "Reference City": "Hyderabad", "Domestic 14.2 Kg (₹)": "994.0", "Commercial 19 Kg (₹)": "3094.0"},
+          {"Date": "2026-12-09", "State / UT": "Andhra Pradesh", "Reference City": "Vijayawada / State Avg", "Domestic 14.2 Kg (₹)": "966.5", "Commercial 19 Kg (₹)": "3031.0"},
+          {"Date": "2026-12-09", "State / UT": "Karnataka", "Reference City": "Bengaluru", "Domestic 14.2 Kg (₹)": "944.5", "Commercial 19 Kg (₹)": "2926.5"},
+          {"Date": "2026-12-09", "State / UT": "Kerala", "Reference City": "Thiruvananthapuram", "Domestic 14.2 Kg (₹)": "951.0", "Commercial 19 Kg (₹)": "2879.0"},
+          {"Date": "2026-12-09", "State / UT": "Gujarat", "Reference City": "Ahmedabad / State Avg", "Domestic 14.2 Kg (₹)": "949.5", "Commercial 19 Kg (₹)": "2899.5"},
+          {"Date": "2026-12-09", "State / UT": "Rajasthan", "Reference City": "Jaipur", "Domestic 14.2 Kg (₹)": "945.5", "Commercial 19 Kg (₹)": "2867.5"},
+          {"Date": "2026-12-09", "State / UT": "Uttar Pradesh", "Reference City": "Lucknow", "Domestic 14.2 Kg (₹)": "979.5", "Commercial 19 Kg (₹)": "2962.0"},
+          {"Date": "2026-12-09", "State / UT": "Bihar", "Reference City": "Patna", "Domestic 14.2 Kg (₹)": "1031.5", "Commercial 19 Kg (₹)": "3129.5"},
+          {"Date": "2026-12-09", "State / UT": "Odisha", "Reference City": "Bhubaneswar", "Domestic 14.2 Kg (₹)": "968.0", "Commercial 19 Kg (₹)": "3017.0"},
+          {"Date": "2026-12-09", "State / UT": "Punjab", "Reference City": "Chandigarh / State Avg", "Domestic 14.2 Kg (₹)": "983.0", "Commercial 19 Kg (₹)": "2948.5"},
+          {"Date": "2026-12-09", "State / UT": "Haryana", "Reference City": "Gurugram", "Domestic 14.2 Kg (₹)": "950.5", "Commercial 19 Kg (₹)": "2858.0"},
+          {"Date": "2026-12-09", "State / UT": "Madhya Pradesh", "Reference City": "Bhopal / State Avg", "Domestic 14.2 Kg (₹)": "947.5", "Commercial 19 Kg (₹)": "2845.0"},
+          {"Date": "2026-12-09", "State / UT": "Assam", "Reference City": "Guwahati / State Avg", "Domestic 14.2 Kg (₹)": "991.0", "Commercial 19 Kg (₹)": "3075.5"}
+        ]
+      },
+      "Vegetable Prices": {
+        "columns": ["Date", "State / Territory", "Onion (₹/Kg)", "Potato (₹/Kg)", "Tomato (₹/Kg)", "Cauliflower (₹/Kg)", "Beans (₹/Kg)", "Bitter Gourd (₹/Kg)"],
+        "rows": [
+          {"Date": "2026-12-09", "State / Territory": "All-India Average", "Onion (₹/Kg)": "52.12", "Potato (₹/Kg)": "32.66", "Tomato (₹/Kg)": "52.39", "Cauliflower (₹/Kg)": "41.59", "Beans (₹/Kg)": "121.92", "Bitter Gourd (₹/Kg)": "81.97"},
+          {"Date": "2026-12-09", "State / Territory": "Andhra Pradesh", "Onion (₹/Kg)": "54.77", "Potato (₹/Kg)": "46.0", "Tomato (₹/Kg)": "41.08", "Cauliflower (₹/Kg)": "42.0", "Beans (₹/Kg)": "299.23", "Bitter Gourd (₹/Kg)": "40.23"},
+          {"Date": "2026-12-09", "State / Territory": "Delhi", "Onion (₹/Kg)": "72.5", "Potato (₹/Kg)": "15.7", "Tomato (₹/Kg)": "19.7", "Cauliflower (₹/Kg)": "19.5", "Beans (₹/Kg)": "88.0", "Bitter Gourd (₹/Kg)": "65.0"},
+          {"Date": "2026-12-09", "State / Territory": "Goa", "Onion (₹/Kg)": "24.25", "Potato (₹/Kg)": "34.0", "Tomato (₹/Kg)": "48.0", "Cauliflower (₹/Kg)": "45.0", "Beans (₹/Kg)": "79.75", "Bitter Gourd (₹/Kg)": "78.0"},
+          {"Date": "2026-12-09", "State / Territory": "Gujarat", "Onion (₹/Kg)": "40.32", "Potato (₹/Kg)": "28.5", "Tomato (₹/Kg)": "44.0", "Cauliflower (₹/Kg)": "38.0", "Beans (₹/Kg)": "209.97", "Bitter Gourd (₹/Kg)": "130.68"},
+          {"Date": "2026-12-09", "State / Territory": "Haryana", "Onion (₹/Kg)": "63.39", "Potato (₹/Kg)": "22.0", "Tomato (₹/Kg)": "36.0", "Cauliflower (₹/Kg)": "28.0", "Beans (₹/Kg)": "85.17", "Bitter Gourd (₹/Kg)": "72.0"},
+          {"Date": "2026-12-09", "State / Territory": "Madhya Pradesh", "Onion (₹/Kg)": "30.04", "Potato (₹/Kg)": "29.38", "Tomato (₹/Kg)": "26.66", "Cauliflower (₹/Kg)": "25.0", "Beans (₹/Kg)": "80.0", "Bitter Gourd (₹/Kg)": "45.0"},
+          {"Date": "2026-12-09", "State / Territory": "Maharashtra", "Onion (₹/Kg)": "85.6", "Potato (₹/Kg)": "35.0", "Tomato (₹/Kg)": "49.0", "Cauliflower (₹/Kg)": "40.0", "Beans (₹/Kg)": "115.0", "Bitter Gourd (₹/Kg)": "84.0"},
+          {"Date": "2026-12-09", "State / Territory": "Tamil Nadu", "Onion (₹/Kg)": "80.07", "Potato (₹/Kg)": "60.93", "Tomato (₹/Kg)": "30.7", "Cauliflower (₹/Kg)": "44.0", "Beans (₹/Kg)": "78.92", "Bitter Gourd (₹/Kg)": "59.75"},
+          {"Date": "2026-12-09", "State / Territory": "Telangana", "Onion (₹/Kg)": "58.0", "Potato (₹/Kg)": "36.0", "Tomato (₹/Kg)": "45.0", "Cauliflower (₹/Kg)": "46.0", "Beans (₹/Kg)": "300.32", "Bitter Gourd (₹/Kg)": "76.0"},
+          {"Date": "2026-12-09", "State / Territory": "Uttar Pradesh", "Onion (₹/Kg)": "39.94", "Potato (₹/Kg)": "25.0", "Tomato (₹/Kg)": "39.88", "Cauliflower (₹/Kg)": "32.0", "Beans (₹/Kg)": "70.04", "Bitter Gourd (₹/Kg)": "104.79"},
+          {"Date": "2026-12-09", "State / Territory": "West Bengal", "Onion (₹/Kg)": "80.09", "Potato (₹/Kg)": "32.78", "Tomato (₹/Kg)": "114.78", "Cauliflower (₹/Kg)": "48.0", "Beans (₹/Kg)": "240.3", "Bitter Gourd (₹/Kg)": "109.61"}
+        ]
+      },
+      "Stock Market": {
+        "columns": ["Date", "Exchange / Market", "Index / Indicator", "Closing Value", "Day Change", "Change (%)"],
+        "rows": [
+          {"Date": "2026-12-09", "Exchange / Market": "BSE India", "Index / Indicator": "S&P BSE Sensex", "Closing Value": "84512.45", "Day Change": "105.51", "Change (%)": "0.13%"},
+          {"Date": "2026-12-09", "Exchange / Market": "NSE India", "Index / Indicator": "Nifty 50", "Closing Value": "25963.35", "Day Change": "28.0", "Change (%)": "0.11%"},
+          {"Date": "2026-12-09", "Exchange / Market": "NSE India", "Index / Indicator": "Nifty MidCap 100", "Closing Value": "58420.1", "Day Change": "-76.05", "Change (%)": "-0.13%"},
+          {"Date": "2026-12-09", "Exchange / Market": "NSE India", "Index / Indicator": "Nifty SmallCap 100", "Closing Value": "18945.6", "Day Change": "146.65", "Change (%)": "0.78%"},
+          {"Date": "2026-12-09", "Exchange / Market": "Forex / RBI", "Index / Indicator": "USD / INR Spot", "Closing Value": "92.68", "Day Change": "-0.14", "Change (%)": "-0.15%"},
+          {"Date": "2026-12-09", "Exchange / Market": "Global Commodities", "Index / Indicator": "Brent Crude Oil ($/bbl)", "Closing Value": "90.0", "Day Change": "0.45", "Change (%)": "0.50%"}
+        ]
+      },
+      "Vehicle Prices": {
+        "columns": ["Date", "Segment", "Brand & Model", "Fuel / Powertrain", "Ex-Showroom Price (₹)"],
+        "rows": [
+          {"Date": "2026-12-09", "Segment": "Commuter Bike (100cc)", "Brand & Model": "Hero HF Deluxe", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "59477"},
+          {"Date": "2026-12-09", "Segment": "Commuter Bike (100cc)", "Brand & Model": "Honda Shine 100", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "65643"},
+          {"Date": "2026-12-09", "Segment": "Commuter Bike (125cc)", "Brand & Model": "Honda SP 125", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "90498"},
+          {"Date": "2026-12-09", "Segment": "Scooter (110cc)", "Brand & Model": "Honda Activa", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "76358"},
+          {"Date": "2026-12-09", "Segment": "Scooter (125cc)", "Brand & Model": "Suzuki Access 125", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "83086"},
+          {"Date": "2026-12-09", "Segment": "Electric Scooter", "Brand & Model": "Bajaj Chetak", "Fuel / Powertrain": "Electric (EV)", "Ex-Showroom Price (₹)": "119270"},
+          {"Date": "2026-12-09", "Segment": "Electric Scooter", "Brand & Model": "TVS iQube", "Fuel / Powertrain": "Electric (EV)", "Ex-Showroom Price (₹)": "121874"},
+          {"Date": "2026-12-09", "Segment": "Electric Scooter", "Brand & Model": "Ather 450X", "Fuel / Powertrain": "Electric (EV)", "Ex-Showroom Price (₹)": "151046"},
+          {"Date": "2026-12-09", "Segment": "Street / Naked Bike", "Brand & Model": "Bajaj Pulsar NS200", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "138302"},
+          {"Date": "2026-12-09", "Segment": "Cruiser / Roadster", "Brand & Model": "Honda CB350", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "195200"},
+          {"Date": "2026-12-09", "Segment": "Cruiser / Roadster", "Brand & Model": "Royal Enfield Meteor 350", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "201590"},
+          {"Date": "2026-12-09", "Segment": "Performance Naked", "Brand & Model": "KTM 200 Duke", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "207140"},
+          {"Date": "2026-12-09", "Segment": "Adventure Tourer", "Brand & Model": "Royal Enfield Himalayan 450", "Fuel / Powertrain": "Petrol", "Ex-Showroom Price (₹)": "308029"}
+        ]
+      },
+      "Panchangam": {
+        "columns": ["Date", "Day", "Reference Location", "Attribute", "Details & Timings (IST)"],
+        "rows": [
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Samvatsaram / Month", "Details & Timings (IST)": "Krodhi Nama Samvatsara | Agrahayana Masam"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Paksham", "Details & Timings (IST)": "Sukla Paksha"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Sunrise / Sunset", "Details & Timings (IST)": "Sunrise: 06:38 AM | Sunset: 05:37 PM"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Tithi", "Details & Timings (IST)": "Pratipada (Dec 09, 06:21 AM to Dec 10, 08:46 AM)"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Nakshatram", "Details & Timings (IST)": "Jyeshta (until 09:00 PM), followed by Moola"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Yogam", "Details & Timings (IST)": "Dhrithi (until 08:39 AM), followed by Soola"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Karanam", "Details & Timings (IST)": "Kimstughna (until 07:32 PM), followed by Bava"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Rahukalam (Avoid)", "Details & Timings (IST)": "12:08 PM to 01:30 PM"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Yamagandam (Avoid)", "Details & Timings (IST)": "08:01 AM to 09:23 AM"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Gulika Kalam", "Details & Timings (IST)": "10:45 AM to 12:08 PM"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Varjyam (Avoid)", "Details & Timings (IST)": "10:10 PM to 11:57 PM"},
+          {"Date": "2026-12-09", "Day": "Wednesday", "Reference Location": "Hyderabad (IST)", "Attribute": "Amritakalam (Auspicious)", "Details & Timings (IST)": "11:12 AM to 12:59 PM"}
+        ]
+      },
+      "National & Intl News": {
+        "columns": ["Rank", "Scope", "Category / Region", "Headline", "Key Details"],
+        "rows": [
+          {"Rank": "1", "Scope": "National", "Category / Region": "Diplomacy", "Headline": "PM Modi's 4-Nation Tour Announced", "Key Details": "Prime Minister Narendra Modi will undertake a four-nation visit to the Czech Republic, Canada, the US, and Belgium starting December 10."},
+          {"Rank": "2", "Scope": "National", "Category / Region": "Governance", "Headline": "New Foreign Secretary Appointed", "Key Details": "Deputy NSA Pavan Kapoor has been appointed to succeed Vikram Misri as India's next Foreign Secretary."},
+          {"Rank": "3", "Scope": "National", "Category / Region": "Cabinet / Economy", "Headline": "Heritage PPP & Copra MSP Approved", "Key Details": "Union Cabinet approved a Heritage PPP Policy targeting ₹10,000 crore investment over 3 years and raised copra MSP to ₹12,917/quintal for the 2027 season."},
+          {"Rank": "4", "Scope": "National", "Category / Region": "Supreme Court", "Headline": "Stray Dog Menace & EWS Quota Rulings", "Key Details": "SC questioned civic bodies after 20 dog attacks in 24 hours and clarified that EWS quota must come from the 50% unreserved pool."},
+          {"Rank": "5", "Scope": "National", "Category / Region": "Internal Security", "Headline": "Major Drug Bust & J&K Seizures", "Key Details": "Delhi Police seized 499 kg of MDMA worth ₹1,500 crore in India's largest synthetic drug bust; J&K Police attached ₹15.91 crore in narco-linked assets."},
+          {"Rank": "6", "Scope": "National", "Category / Region": "Elections", "Headline": "EC Reviews Manipur Poll Readiness", "Key Details": "Election Commission team visited Manipur to review preparedness ahead of the 2027 Assembly elections."},
+          {"Rank": "7", "Scope": "National", "Category / Region": "Bilaterals", "Headline": "India-Canada Security Pact", "Key Details": "India and Canada agreed to jointly tackle organised crime, extortion networks, and cross-border drug smuggling."},
+          {"Rank": "8", "Scope": "National", "Category / Region": "Judiciary / Politics", "Headline": "AAP MP Moves SC on Disqualifications", "Key Details": "Sanjay Singh approached the Supreme Court seeking directions to the Rajya Sabha Chairman over pending disqualification pleas against 7 MPs."},
+          {"Rank": "9", "Scope": "National", "Category / Region": "Public Health", "Headline": "Andhra Health Alert", "Key Details": "Andhra Pradesh placed its health department on alert following a Nipah scare reported in neighbouring Telangana."},
+          {"Rank": "10", "Scope": "National", "Category / Region": "State Affairs", "Headline": "Odisha Hooch Tragedy & Kerala Bill", "Key Details": "Prime accused in the Baleswar hooch tragedy remanded for 5 days amid an Odisha bandh; Kerala Assembly cleared the private universities bill."},
+          {"Rank": "1", "Scope": "International", "Category / Region": "Europe / NATO", "Headline": "Drone Wreckage Near Kaliningrad", "Key Details": "Wreckage of a large drone was discovered on a beach in Krynica Morska, northern Poland, 16 km from Russia's militarised Kaliningrad exclave."},
+          {"Rank": "2", "Scope": "International", "Category / Region": "Americas", "Headline": "Paraguay Declares 30-Day Emergency", "Key Details": "President Pedro Alliana declared a 30-day state of emergency in Asunción and five departments following a deadly storm."},
+          {"Rank": "3", "Scope": "International", "Category / Region": "Africa", "Headline": "School Abduction in Nigeria", "Key Details": "Gunmen raided a grammar school in Nigeria's central Kogi state, killing a teacher and abducting multiple students."},
+          {"Rank": "4", "Scope": "International", "Category / Region": "Aviation", "Headline": "MH370 Search Resumes", "Key Details": "Deep-sea search operations for missing Malaysia Airlines flight MH370 officially resumed in the Indian Ocean after nearly 12 years."},
+          {"Rank": "5", "Scope": "International", "Category / Region": "Global Health", "Headline": "Nigeria Declared Ebola-Free", "Key Details": "Health authorities declared Nigeria free of its Ebola outbreak following a sustained period with zero new cases."},
+          {"Rank": "6", "Scope": "International", "Category / Region": "South Asia", "Headline": "UNSC Condemns Reko Diq Attack", "Key Details": "The UN Security Council condemned the militant attack on Pakistan's Reko Diq mine and called for international cooperation."},
+          {"Rank": "7", "Scope": "International", "Category / Region": "Geopolitics", "Headline": "SCO Ministers Convene Virtually", "Key Details": "Ministers from India, China, Russia, Pakistan, and Iran met virtually under the SCO framework; Uzbekistan will host the 2027 summit."},
+          {"Rank": "8", "Scope": "International", "Category / Region": "Europe / Energy", "Headline": "France Expands Nuclear Power", "Key Details": "France announced a fresh expansion of its domestic nuclear energy capacity amid ongoing European energy security shifts."},
+          {"Rank": "9", "Scope": "International", "Category / Region": "Space / Science", "Headline": "NASA Roman Telescope First Images", "Key Details": "NASA released the first deep-space images from the Nancy Grace Roman Space Telescope, revealing new cosmic structures."},
+          {"Rank": "10", "Scope": "International", "Category / Region": "Global Markets", "Headline": "Investors Await US Fed Decision", "Key Details": "Global equities and oil markets traded cautiously ahead of the US Federal Reserve's monetary policy announcement."}
+        ]
+      },
+      "Weather Reports": {
+        "columns": ["Date", "Region", "State / UT", "City", "Max / Min Temp", "Sky & IMD Weather Alert Summary"],
+        "rows": [
+          {"Date": "2026-12-09", "Region": "North", "State / UT": "Delhi NCR", "City": "New Delhi", "Max / Min Temp": "25°C / 14°C", "Sky & IMD Weather Alert Summary": "Hazy sunshine; shallow morning fog; Western Disturbance to bring light rain Dec 10–11."},
+          {"Date": "2026-12-09", "Region": "North", "State / UT": "Uttar Pradesh", "City": "Lucknow", "Max / Min Temp": "26°C / 18°C", "Sky & IMD Weather Alert Summary": "Sunny with clear evening skies; early morning chill and isolated light rain in eastern UP."},
+          {"Date": "2026-12-09", "Region": "North", "State / UT": "Jammu & Kashmir", "City": "Srinagar", "Max / Min Temp": "Snow / Sub-zero", "Sky & IMD Weather Alert Summary": "Fresh Western Disturbance bringing up to 4 inches of snow in valley and 2 feet in upper reaches."},
+          {"Date": "2026-12-09", "Region": "North", "State / UT": "Himachal Pradesh", "City": "Shimla", "Max / Min Temp": "Cold Day Alert", "Sky & IMD Weather Alert Summary": "Isolated light rain/snowfall; IMD severe cold day alert active for Dec 10–11."},
+          {"Date": "2026-12-09", "Region": "North", "State / UT": "Uttarakhand", "City": "Dehradun", "Max / Min Temp": "Cold Day Alert", "Sky & IMD Weather Alert Summary": "Dry, hazy sunshine today; heavy snowfall, rain & thunderstorms forecast for Dec 10–11."},
+          {"Date": "2026-12-09", "Region": "North", "State / UT": "Punjab & Haryana", "City": "Chandigarh", "Max / Min Temp": "Fog / Rain Alert", "Sky & IMD Weather Alert Summary": "Dense fog alert; light to moderate rain with 20 kmph winds expected across plains."},
+          {"Date": "2026-12-09", "Region": "West", "State / UT": "Maharashtra", "City": "Mumbai", "Max / Min Temp": "34°C / 28°C", "Sky & IMD Weather Alert Summary": "Sunny and warm (heat caution level); minimum temps to drop 2–3°C after Dec 12."},
+          {"Date": "2026-12-09", "Region": "West", "State / UT": "Rajasthan", "City": "Jaipur", "Max / Min Temp": "Cold / Fog Alert", "Sky & IMD Weather Alert Summary": "Dense fog and severe cold wave alerts active across Jaipur, Churu, Ajmer & Udaipur."},
+          {"Date": "2026-12-09", "Region": "Central", "State / UT": "Madhya Pradesh", "City": "Bhopal", "Max / Min Temp": "Rain / Fog Alert", "Sky & IMD Weather Alert Summary": "Dense fog and cold wave conditions; light to moderate rain forecast across central/eastern MP."},
+          {"Date": "2026-12-09", "Region": "East", "State / UT": "Assam", "City": "Guwahati", "Max / Min Temp": "23°C / 15°C", "Sky & IMD Weather Alert Summary": "Morning fog/mist clearing to partly cloudy skies; dense fog warning for Assam & Meghalaya."},
+          {"Date": "2026-12-09", "Region": "East", "State / UT": "West Bengal / Jharkhand", "City": "Kolkata / Ranchi", "Max / Min Temp": "Fog / Rain Alert", "Sky & IMD Weather Alert Summary": "Dense fog in Gangetic WB; light rain & 30 kmph winds in Ranchi, Jamshedpur & Dhanbad."},
+          {"Date": "2026-12-09", "Region": "South", "State / UT": "Telangana", "City": "Hyderabad", "Max / Min Temp": "31°C / 17°C", "Sky & IMD Weather Alert Summary": "Partly cloudy with haze; light easterly breeze (9 km/h) and dry week ahead."},
+          {"Date": "2026-12-09", "Region": "South", "State / UT": "Karnataka", "City": "Bengaluru", "Max / Min Temp": "28°C / 15°C", "Sky & IMD Weather Alert Summary": "Overcast skies with pleasant temperatures and 10% rain probability."},
+          {"Date": "2026-12-09", "Region": "South", "State / UT": "Tamil Nadu", "City": "Chennai", "Max / Min Temp": "30°C / 26°C", "Sky & IMD Weather Alert Summary": "Morning cloud cover giving way to sunny skies; coastal districts watching Cyclone Kaani (moving toward Maldives)."},
+          {"Date": "2026-12-09", "Region": "South", "State / UT": "Kerala", "City": "Kannur / Kochi", "Max / Min Temp": "35.8°C (Highest)", "Sky & IMD Weather Alert Summary": "Kannur recorded India's highest max temperature (35.8°C); rough sea advisory in South Arabian Sea."}
+        ]
+      },
+      "Top 100 Stocks": {
+        "columns": ["Rank", "Category / Index", "Company Name", "NSE Ticker / Sector", "Last Price (₹)", "Day Change (%)", "Volume / Notes"],
+        "rows": [
+          {"Rank": "1", "Category / Index": "Most Active by Volume", "Company Name": "Ola Electric Mobility Ltd", "NSE Ticker / Sector": "OLAELEC", "Last Price (₹)": "33.97", "Day Change (%)": "+8.18%", "Volume / Notes": "35.74 Cr"},
+          {"Rank": "2", "Category / Index": "Most Active by Volume", "Company Name": "PC Jeweller Ltd", "NSE Ticker / Sector": "PCJEWELLER", "Last Price (₹)": "15.39", "Day Change (%)": "-2.35%", "Volume / Notes": "27.41 Cr"},
+          {"Rank": "3", "Category / Index": "Most Active by Volume", "Company Name": "Vodafone Idea Ltd", "NSE Ticker / Sector": "IDEA", "Last Price (₹)": "11.82", "Day Change (%)": "-1.09%", "Volume / Notes": "26.82 Cr"},
+          {"Rank": "4", "Category / Index": "Most Active by Volume", "Company Name": "YES Bank Ltd", "NSE Ticker / Sector": "YESBANK", "Last Price (₹)": "18.29", "Day Change (%)": "+3.16%", "Volume / Notes": "23.74 Cr"},
+          {"Rank": "5", "Category / Index": "Most Active by Volume", "Company Name": "Swiggy Ltd", "NSE Ticker / Sector": "SWIGGY", "Last Price (₹)": "182.31", "Day Change (%)": "+4.36%", "Volume / Notes": "13.55 Cr"},
+          {"Rank": "6", "Category / Index": "Most Active by Volume", "Company Name": "Adani Power Ltd", "NSE Ticker / Sector": "ADANIPOWER", "Last Price (₹)": "185.7", "Day Change (%)": "-0.66%", "Volume / Notes": "13.28 Cr"},
+          {"Rank": "7", "Category / Index": "Most Active by Volume", "Company Name": "Trident Ltd", "NSE Ticker / Sector": "TRIDENT", "Last Price (₹)": "25.26", "Day Change (%)": "+3.36%", "Volume / Notes": "12.45 Cr"},
+          {"Rank": "8", "Category / Index": "Most Active by Volume", "Company Name": "Quick Heal Technologies", "NSE Ticker / Sector": "QUICKHEAL", "Last Price (₹)": "222.6", "Day Change (%)": "+14.85%", "Volume / Notes": "8.72 Cr"},
+          {"Rank": "9", "Category / Index": "Most Active by Volume", "Company Name": "Sammaan Capital Ltd", "NSE Ticker / Sector": "SAMMAANCAP", "Last Price (₹)": "129.42", "Day Change (%)": "+8.66%", "Volume / Notes": "8.67 Cr"},
+          {"Rank": "10", "Category / Index": "Most Active by Volume", "Company Name": "Eternal Ltd (Zomato)", "NSE Ticker / Sector": "ETERNAL", "Last Price (₹)": "402.35", "Day Change (%)": "+6.05%", "Volume / Notes": "7.59 Cr"},
+          {"Rank": "11", "Category / Index": "Most Active by Volume", "Company Name": "Bank of Maharashtra", "NSE Ticker / Sector": "MAHABANK", "Last Price (₹)": "105.7", "Day Change (%)": "+5.57%", "Volume / Notes": "6.19 Cr"},
+          {"Rank": "12", "Category / Index": "Most Active by Volume", "Company Name": "PhysicsWallah Ltd", "NSE Ticker / Sector": "PWL", "Last Price (₹)": "147.16", "Day Change (%)": "+6.70%", "Volume / Notes": "5.96 Cr"},
+          {"Rank": "13", "Category / Index": "Most Active by Volume", "Company Name": "Suzlon Energy Ltd", "NSE Ticker / Sector": "SUZLON", "Last Price (₹)": "34.52", "Day Change (%)": "-1.03%", "Volume / Notes": "4.36 Cr"},
+          {"Rank": "14", "Category / Index": "Most Active by Volume", "Company Name": "Canara Bank", "NSE Ticker / Sector": "CANBK", "Last Price (₹)": "136.0", "Day Change (%)": "+2.29%", "Volume / Notes": "4.10 Cr"},
+          {"Rank": "15", "Category / Index": "Most Active by Volume", "Company Name": "Punjab National Bank", "NSE Ticker / Sector": "PNB", "Last Price (₹)": "153.52", "Day Change (%)": "+2.28%", "Volume / Notes": "3.43 Cr"},
+          {"Rank": "16", "Category / Index": "Most Active by Volume", "Company Name": "Cupid Ltd", "NSE Ticker / Sector": "CUPID", "Last Price (₹)": "469.5", "Day Change (%)": "+5.86%", "Volume / Notes": "2.82 Cr"},
+          {"Rank": "17", "Category / Index": "Most Active by Volume", "Company Name": "Jaiprakash Power Ventures", "NSE Ticker / Sector": "JPPOWER", "Last Price (₹)": "12.79", "Day Change (%)": "-1.08%", "Volume / Notes": "2.63 Cr"},
+          {"Rank": "18", "Category / Index": "Most Active by Volume", "Company Name": "NIIT Ltd", "NSE Ticker / Sector": "NIITLTD", "Last Price (₹)": "79.89", "Day Change (%)": "+16.32%", "Volume / Notes": "2.39 Cr"},
+          {"Rank": "19", "Category / Index": "Most Active by Volume", "Company Name": "HDFC Bank Ltd", "NSE Ticker / Sector": "HDFCBANK", "Last Price (₹)": "866.5", "Day Change (%)": "-0.51%", "Volume / Notes": "2.30 Cr"},
+          {"Rank": "20", "Category / Index": "Most Active by Volume", "Company Name": "Reliance Industries Ltd", "NSE Ticker / Sector": "RELIANCE", "Last Price (₹)": "1324.9", "Day Change (%)": "-0.17%", "Volume / Notes": "2.25 Cr"},
+          {"Rank": "21", "Category / Index": "Most Active by Volume", "Company Name": "Tata Steel Ltd", "NSE Ticker / Sector": "TATASTEEL", "Last Price (₹)": "163.75", "Day Change (%)": "-1.12%", "Volume / Notes": "2.13 Cr"},
+          {"Rank": "22", "Category / Index": "Most Active by Volume", "Company Name": "Samvardhana Motherson", "NSE Ticker / Sector": "MOTHERSON", "Last Price (₹)": "169.8", "Day Change (%)": "+2.91%", "Volume / Notes": "2.12 Cr"},
+          {"Rank": "23", "Category / Index": "Most Active by Volume", "Company Name": "HFCL Ltd", "NSE Ticker / Sector": "HFCL", "Last Price (₹)": "181.34", "Day Change (%)": "+5.00%", "Volume / Notes": "2.12 Cr"},
+          {"Rank": "24", "Category / Index": "Most Active by Volume", "Company Name": "Wipro Ltd", "NSE Ticker / Sector": "WIPRO", "Last Price (₹)": "204.29", "Day Change (%)": "+0.95%", "Volume / Notes": "1.58 Cr"},
+          {"Rank": "25", "Category / Index": "Most Active by Volume", "Company Name": "NIIT Learning Systems", "NSE Ticker / Sector": "NIITMTS", "Last Price (₹)": "209.89", "Day Change (%)": "+20.00%", "Volume / Notes": "1.58 Cr"},
+          {"Rank": "26", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "ICICI Bank Ltd", "NSE Ticker / Sector": "Private Banks", "Last Price (₹)": "1659.8", "Day Change (%)": "-0.40%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "27", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Bharti Airtel Ltd", "NSE Ticker / Sector": "Telecom", "Last Price (₹)": "2051.5", "Day Change (%)": "-0.10%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "28", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Larsen & Toubro Ltd", "NSE Ticker / Sector": "Capital Goods", "Last Price (₹)": "4189.0", "Day Change (%)": "+0.64%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "29", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "State Bank of India", "NSE Ticker / Sector": "PSU Banks", "Last Price (₹)": "1132.5", "Day Change (%)": "+0.85%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "30", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Infosys Ltd", "NSE Ticker / Sector": "IT", "Last Price (₹)": "1254.5", "Day Change (%)": "+2.08%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "31", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Axis Bank Ltd", "NSE Ticker / Sector": "Private Banks", "Last Price (₹)": "1440.2", "Day Change (%)": "-0.61%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "32", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Mahindra & Mahindra Ltd", "NSE Ticker / Sector": "Auto", "Last Price (₹)": "3416.8", "Day Change (%)": "+0.83%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "33", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Kotak Mahindra Bank Ltd", "NSE Ticker / Sector": "Private Banks", "Last Price (₹)": "522.8", "Day Change (%)": "-0.24%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "34", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Bajaj Finance Ltd", "NSE Ticker / Sector": "NBFC", "Last Price (₹)": "1090.9", "Day Change (%)": "+0.96%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "35", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "ITC Ltd", "NSE Ticker / Sector": "FMCG", "Last Price (₹)": "304.25", "Day Change (%)": "-0.11%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "36", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Tata Consultancy Services", "NSE Ticker / Sector": "IT", "Last Price (₹)": "2699.7", "Day Change (%)": "+1.22%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "37", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Sun Pharmaceutical Ind.", "NSE Ticker / Sector": "Pharma", "Last Price (₹)": "1937.1", "Day Change (%)": "+0.89%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "38", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Titan Company Ltd", "NSE Ticker / Sector": "Consumer Durables", "Last Price (₹)": "4848.1", "Day Change (%)": "+3.71%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "39", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Hindustan Unilever Ltd", "NSE Ticker / Sector": "FMCG", "Last Price (₹)": "2221.0", "Day Change (%)": "-1.37%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "40", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Maruti Suzuki India Ltd", "NSE Ticker / Sector": "Auto", "Last Price (₹)": "13728.0", "Day Change (%)": "+0.38%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "41", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Shriram Finance Ltd", "NSE Ticker / Sector": "NBFC", "Last Price (₹)": "917.5", "Day Change (%)": "+1.65%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "42", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Hindalco Industries Ltd", "NSE Ticker / Sector": "Metals", "Last Price (₹)": "932.1", "Day Change (%)": "+0.69%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "43", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "NTPC Ltd", "NSE Ticker / Sector": "Power", "Last Price (₹)": "324.0", "Day Change (%)": "-1.29%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "44", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "HCL Technologies Ltd", "NSE Ticker / Sector": "IT", "Last Price (₹)": "1604.6", "Day Change (%)": "+3.19%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "45", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "UltraTech Cement Ltd", "NSE Ticker / Sector": "Cement", "Last Price (₹)": "12305.0", "Day Change (%)": "+1.82%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "46", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Adani Ports & SEZ Ltd", "NSE Ticker / Sector": "Infrastructure", "Last Price (₹)": "1911.5", "Day Change (%)": "-0.63%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "47", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Bharat Electronics Ltd", "NSE Ticker / Sector": "Capital Goods", "Last Price (₹)": "409.5", "Day Change (%)": "-2.73%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "48", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "JSW Steel Ltd", "NSE Ticker / Sector": "Metals", "Last Price (₹)": "1357.8", "Day Change (%)": "+0.55%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "49", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Bajaj Auto Ltd", "NSE Ticker / Sector": "Auto", "Last Price (₹)": "10336.0", "Day Change (%)": "+1.22%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "50", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Grasim Industries Ltd", "NSE Ticker / Sector": "Cement", "Last Price (₹)": "3136.3", "Day Change (%)": "+1.27%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "51", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "InterGlobe Aviation (IndiGo)", "NSE Ticker / Sector": "Aviation", "Last Price (₹)": "5678.0", "Day Change (%)": "+2.12%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "52", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "BSE Ltd", "NSE Ticker / Sector": "Capital Markets", "Last Price (₹)": "4114.5", "Day Change (%)": "+1.64%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "53", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Asian Paints Ltd", "NSE Ticker / Sector": "Consumer Durables", "Last Price (₹)": "2575.8", "Day Change (%)": "+1.07%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "54", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Power Grid Corp. of India", "NSE Ticker / Sector": "Power", "Last Price (₹)": "269.0", "Day Change (%)": "+2.44%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "55", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Bajaj Finserv Ltd", "NSE Ticker / Sector": "NBFC", "Last Price (₹)": "1834.4", "Day Change (%)": "+2.01%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "56", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Eicher Motors Ltd", "NSE Ticker / Sector": "Auto", "Last Price (₹)": "8282.0", "Day Change (%)": "+1.35%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "57", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Nestlé India Ltd", "NSE Ticker / Sector": "FMCG", "Last Price (₹)": "1313.5", "Day Change (%)": "+0.14%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "58", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Coal India Ltd", "NSE Ticker / Sector": "Metals & Mining", "Last Price (₹)": "392.7", "Day Change (%)": "-0.06%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "59", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Adani Enterprises Ltd", "NSE Ticker / Sector": "Metals & Trading", "Last Price (₹)": "2512.0", "Day Change (%)": "-2.13%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "60", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Tech Mahindra Ltd", "NSE Ticker / Sector": "IT", "Last Price (₹)": "956.65", "Day Change (%)": "+1.23%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "61", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Dr. Reddy's Laboratories", "NSE Ticker / Sector": "Pharma", "Last Price (₹)": "1448.8", "Day Change (%)": "+0.65%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "62", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "ONGC Ltd", "NSE Ticker / Sector": "Oil & Gas", "Last Price (₹)": "226.58", "Day Change (%)": "-1.43%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "63", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Trent Ltd", "NSE Ticker / Sector": "Retail", "Last Price (₹)": "3297.5", "Day Change (%)": "-0.63%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "64", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Apollo Hospitals Enterprise", "NSE Ticker / Sector": "Healthcare", "Last Price (₹)": "9364.0", "Day Change (%)": "-0.20%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "65", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Cipla Ltd", "NSE Ticker / Sector": "Pharma", "Last Price (₹)": "1487.0", "Day Change (%)": "-0.87%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "66", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "SBI Life Insurance Co.", "NSE Ticker / Sector": "Insurance", "Last Price (₹)": "1818.8", "Day Change (%)": "-0.18%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "67", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Tata Consumer Products", "NSE Ticker / Sector": "FMCG", "Last Price (₹)": "1158.3", "Day Change (%)": "+1.39%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "68", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Jio Financial Services", "NSE Ticker / Sector": "NBFC", "Last Price (₹)": "214.4", "Day Change (%)": "-1.69%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "69", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Max Healthcare Institute", "NSE Ticker / Sector": "Healthcare", "Last Price (₹)": "1074.6", "Day Change (%)": "-1.10%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "70", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "Tata Motors Passenger Vehicles", "NSE Ticker / Sector": "Auto", "Last Price (₹)": "262.35", "Day Change (%)": "+0.50%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "71", "Category / Index": "Nifty 50 Large-Cap", "Company Name": "HDFC Life Insurance Co.", "NSE Ticker / Sector": "Insurance", "Last Price (₹)": "584.6", "Day Change (%)": "-0.42%", "Volume / Notes": "Nifty 50 Constituent"},
+          {"Rank": "72", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Avenue Supermarts (DMart)", "NSE Ticker / Sector": "Retail", "Last Price (₹)": "3585.0", "Day Change (%)": "+2.63%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "73", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Torrent Pharmaceuticals", "NSE Ticker / Sector": "Pharma", "Last Price (₹)": "5030.0", "Day Change (%)": "+2.13%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "74", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Zydus Lifesciences Ltd", "NSE Ticker / Sector": "Pharma", "Last Price (₹)": "1230.0", "Day Change (%)": "+2.07%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "75", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "HDFC Asset Management Co.", "NSE Ticker / Sector": "Financial Services", "Last Price (₹)": "2664.2", "Day Change (%)": "+2.02%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "76", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Hindustan Zinc Ltd", "NSE Ticker / Sector": "Metals", "Last Price (₹)": "556.0", "Day Change (%)": "+1.40%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "77", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Britannia Industries Ltd", "NSE Ticker / Sector": "FMCG", "Last Price (₹)": "4944.0", "Day Change (%)": "+0.81%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "78", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Bosch Ltd", "NSE Ticker / Sector": "Auto Components", "Last Price (₹)": "56900.0", "Day Change (%)": "+0.75%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "79", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Bajaj Holdings & Investment", "NSE Ticker / Sector": "Financial Services", "Last Price (₹)": "11460.0", "Day Change (%)": "+1.71%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "80", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "CG Power & Industrial Sol.", "NSE Ticker / Sector": "Industrials", "Last Price (₹)": "810.0", "Day Change (%)": "+0.16%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "81", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Adani Green Energy Ltd", "NSE Ticker / Sector": "Utilities", "Last Price (₹)": "1186.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "82", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "DLF Ltd", "NSE Ticker / Sector": "Real Estate", "Last Price (₹)": "788.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "83", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Solar Industries India Ltd", "NSE Ticker / Sector": "Chemicals", "Last Price (₹)": "20200.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "84", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Varun Beverages Ltd", "NSE Ticker / Sector": "FMCG", "Last Price (₹)": "433.0", "Day Change (%)": "-3.11%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "85", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Adani Energy Solutions Ltd", "NSE Ticker / Sector": "Utilities", "Last Price (₹)": "1290.0", "Day Change (%)": "-4.03%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "86", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Vedanta Aluminium Metal", "NSE Ticker / Sector": "Metals", "Last Price (₹)": "388.0", "Day Change (%)": "-3.57%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "87", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "ABB India Ltd", "NSE Ticker / Sector": "Capital Goods", "Last Price (₹)": "7291.0", "Day Change (%)": "-2.91%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "88", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Hitachi Energy India Ltd", "NSE Ticker / Sector": "Capital Goods", "Last Price (₹)": "31100.0", "Day Change (%)": "-2.14%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "89", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Cholamandalam Investment", "NSE Ticker / Sector": "Financial Services", "Last Price (₹)": "1509.07", "Day Change (%)": "+0.51%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "90", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "GAIL (India) Ltd", "NSE Ticker / Sector": "Utilities", "Last Price (₹)": "198.4", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "91", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Siemens Energy India Ltd", "NSE Ticker / Sector": "Capital Goods", "Last Price (₹)": "3375.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "92", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Indian Railway Finance Corp.", "NSE Ticker / Sector": "Financial Services", "Last Price (₹)": "158.2", "Day Change (%)": "-0.90%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "93", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Bharat Petroleum Corp. (BPCL)", "NSE Ticker / Sector": "Oil & Gas", "Last Price (₹)": "312.5", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "94", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Power Finance Corp. (PFC)", "NSE Ticker / Sector": "Financial Services", "Last Price (₹)": "448.1", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "95", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Mazagon Dock Shipbuilders", "NSE Ticker / Sector": "Defence / Shipbuilding", "Last Price (₹)": "2415.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "96", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Hyundai Motor India Ltd", "NSE Ticker / Sector": "Auto", "Last Price (₹)": "1890.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "97", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Divi's Laboratories Ltd", "NSE Ticker / Sector": "Pharma", "Last Price (₹)": "6120.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "98", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Godrej Consumer Products", "NSE Ticker / Sector": "FMCG", "Last Price (₹)": "1185.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "99", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Polycab India Ltd", "NSE Ticker / Sector": "Capital Goods", "Last Price (₹)": "6840.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"},
+          {"Rank": "100", "Category / Index": "Nifty Next 50 & Large-Cap", "Company Name": "Ambuja Cements Ltd", "NSE Ticker / Sector": "Cement", "Last Price (₹)": "542.0", "Day Change (%)": "0.00%", "Volume / Notes": "Nifty Next 50"}
+        ]
+      }
+    };
+
+    const STORAGE_KEY_DATA = "bharatpulse_market_data_v2";
+    const STORAGE_KEY_SAVED = "bharatpulse_saved_watchlist_v2";
+    const STORAGE_KEY_BROADCAST = "bharatpulse_broadcast_v2";
+    const STORAGE_KEY_ADMIN_AUTH = "bharatpulse_admin_session_v2";
+    const STORAGE_KEY_ADS = "bharatpulse_scrolling_ads_v1";
+
+    const DEFAULT_ADS = [
+      { id: "ad1", badge: "BULLION DESK", title: "24K Gold at ₹1,30,490 / 10g Today", sub: "Compare IBJA & MCX live benchmarks • Zero hidden fees", accent: "from-amber-500/20 to-yellow-500/10 border-amber-400/40 text-amber-200" },
+      { id: "ad2", badge: "EV MOBILITY", title: "Compare Bajaj Chetak, TVS iQube & Ather 450X", sub: "Ex-showroom prices from ₹1,19,270 • Tap Vehicles icon", accent: "from-violet-500/20 to-fuchsia-500/10 border-violet-400/40 text-violet-200" },
+      { id: "ad3", badge: "EQUITY PULSE", title: "Top 100 NSE Movers & Nifty 50 Snapshot", sub: "Sensex 84,512.45 • Search any ticker across 12 sheets", accent: "from-emerald-500/20 to-teal-500/10 border-emerald-400/40 text-emerald-200" },
+      { id: "ad4", badge: "DAILY PANCHANGAM", title: "Amritakalam: 11:12 AM – 12:59 PM IST", sub: "Agrahayana Masam • Sukla Paksha • Tap Panchangam icon", accent: "from-purple-500/20 to-indigo-500/10 border-purple-400/40 text-purple-200" }
+    ];
+
+    let MARKET_DATA = loadInitialMarketData();
+    let SCROLLING_ADS = loadInitialAds();
+    let stagedLiveFeed = null;
+
+    function loadInitialAds() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_ADS);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ADS));
+    }
+
+    function persistAds() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(SCROLLING_ADS));
+      } catch (e) {}
+    }
+
+    function loadInitialMarketData() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_DATA);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && Object.keys(parsed).length >= 12) return parsed;
+        }
+      } catch (e) {
+        console.warn("Storage fallback", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_MARKET_DATA));
+    }
+
+    function persistMarketData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(MARKET_DATA));
+      } catch (e) {
+        console.warn("Unable to save to localStorage", e);
+      }
+    }
+
+    // =========================================================================
+    // 2. 12 CATEGORY ICONS METADATA (Bespoke Multi-Layered Gradient Artwork)
+    // =========================================================================
+    const CATEGORY_CONFIG = [
+      {
+        key: "Fuel Prices",
+        shortLabel: "Fuel Prices",
+        subtitle: "Petrol, Diesel, CNG & Auto LPG rates",
+        wellBg: "bg-gradient-to-br from-orange-500 via-amber-500 to-red-500",
+        cardTint: "from-orange-50/90 to-white",
+        text: "text-orange-700",
+        ring: "ring-orange-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V6a2 2 0 012-2h6a2 2 0 012 2v14M3.5 20h13M7.5 8h4v3.5h-4V8zm7.5 3h1a1.5 1.5 0 011.5 1.5v4a1.2 1.2 0 002.4 0V10.5l-2.2-2.2" /></svg>`
+      },
+      {
+        key: "Chicken & Meat",
+        shortLabel: "Chicken & Meat",
+        subtitle: "Broiler Chicken, Mutton & Fish rates",
+        wellBg: "bg-gradient-to-br from-rose-500 via-pink-500 to-red-600",
+        cardTint: "from-rose-50/90 to-white",
+        text: "text-rose-700",
+        ring: "ring-rose-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 4.5a4.2 4.2 0 014.2 4.2c0 3-3.2 5.9-6 6.8l-2.4 2.4a1.4 1.4 0 01-2 0 1.4 1.4 0 01-.4-1.2 1.4 1.4 0 01-1.2-.4 1.4 1.4 0 010-2l2.4-2.4c.9-2.8 3.8-7.3 5.8-7.3z" /><circle cx="15.5" cy="8.5" r="1" fill="currentColor" /></svg>`
+      },
+      {
+        key: "Gold & Silver",
+        shortLabel: "Gold & Silver",
+        subtitle: "24K, 22K, 18K Gold, Silver & Platinum",
+        wellBg: "bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600",
+        cardTint: "from-amber-50/90 to-white",
+        text: "text-amber-800",
+        ring: "ring-amber-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 18l1.8-4.5h4.4L11.8 18H4zm7.5 0l1.8-4.5h4.4L19.5 18h-8zM7.8 12.5L9.6 8h4.4l1.8 4.5H7.8z" /></svg>`
+      },
+      {
+        key: "Grocery & Rice",
+        shortLabel: "Grocery & Rice",
+        subtitle: "Rice averages, Milk & NECC Egg prices",
+        wellBg: "bg-gradient-to-br from-lime-500 via-green-600 to-emerald-600",
+        cardTint: "from-lime-50/90 to-white",
+        text: "text-green-800",
+        ring: "ring-green-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10h14l-1.2 8.5A2 2 0 0115.8 20H8.2a2 2 0 01-2-1.5L5 10zm3.5 0l2.5-4.5m4.5 4.5l-2.5-4.5M9.5 14v3m5-3v3" /></svg>`
+      },
+      {
+        key: "LPG & Gas",
+        shortLabel: "LPG & Gas",
+        subtitle: "Domestic 14.2 Kg & Commercial 19 Kg",
+        wellBg: "bg-gradient-to-br from-sky-500 via-blue-500 to-cyan-600",
+        cardTint: "from-sky-50/90 to-white",
+        text: "text-sky-700",
+        ring: "ring-sky-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.4 3 4.8 5.8 4.8 9.2a4.8 4.8 0 01-9.6 0C7.2 8.8 9.6 6 12 3zm0 11.2a2 2 0 002-2c0-1.1-.9-2.2-2-3.2-1.1 1-2 2.1-2 3.2a2 2 0 002 2z" /></svg>`
+      },
+      {
+        key: "Vegetable Prices",
+        shortLabel: "Vegetables",
+        subtitle: "Onion, Potato, Tomato, Beans & Gourd",
+        wellBg: "bg-gradient-to-br from-emerald-500 via-teal-500 to-green-600",
+        cardTint: "from-emerald-50/90 to-white",
+        text: "text-emerald-700",
+        ring: "ring-emerald-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.5 8.5c2.2 2.2 1.8 5.2-2.5 8.5-2.5 1.9-6 3-7 2s.1-4.5 2-7c3.3-4.3 6.3-4.7 7.5-3.5zM15.5 8.5L19 5m-3.5 3.5V4m0 4.5H20" /></svg>`
+      },
+      {
+        key: "Stock Market",
+        shortLabel: "Stock Market",
+        subtitle: "Sensex, Nifty 50, Forex & Brent Crude",
+        wellBg: "bg-gradient-to-br from-indigo-500 via-blue-600 to-violet-600",
+        cardTint: "from-indigo-50/90 to-white",
+        text: "text-indigo-700",
+        ring: "ring-indigo-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5" /></svg>`
+      },
+      {
+        key: "Vehicle Prices",
+        shortLabel: "Vehicles",
+        subtitle: "Bikes, Scooters, Electric EVs & Cruisers",
+        wellBg: "bg-gradient-to-br from-violet-500 via-purple-600 to-fuchsia-600",
+        cardTint: "from-violet-50/90 to-white",
+        text: "text-violet-700",
+        ring: "ring-violet-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="6.5" cy="16.5" r="2.5" /><circle cx="17.5" cy="16.5" r="2.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 16.5h6m-4-3l2.5-4.5h3.5M11.5 13.5L9.5 10H7" /></svg>`
+      },
+      {
+        key: "Panchangam",
+        shortLabel: "Panchangam",
+        subtitle: "Tithi, Nakshatram, Amritakalam & Rahu",
+        wellBg: "bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-700",
+        cardTint: "from-purple-50/90 to-white",
+        text: "text-purple-700",
+        ring: "ring-purple-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5v2m0 15v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2.5 12h2m15 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4" /></svg>`
+      },
+      {
+        key: "National & Intl News",
+        shortLabel: "Daily News",
+        subtitle: "Top 10 National & 10 World Headlines",
+        wellBg: "bg-gradient-to-br from-blue-500 via-indigo-600 to-sky-700",
+        cardTint: "from-blue-50/90 to-white",
+        text: "text-blue-700",
+        ring: "ring-blue-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2M7 9h6m-6 4h6m-6 4h4" /></svg>`
+      },
+      {
+        key: "Weather Reports",
+        shortLabel: "Weather",
+        subtitle: "City temperatures & IMD alerts",
+        wellBg: "bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600",
+        cardTint: "from-cyan-50/90 to-white",
+        text: "text-cyan-800",
+        ring: "ring-cyan-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M6.3 5.3l1.1 1.1M3.5 11.5H5m12.6-6.2l-1.1 1.1M9.5 11.5a3 3 0 015.6-1.4 4.3 4.3 0 111.4 8.4H8.5a4 4 0 01-1-7.9" /></svg>`
+      },
+      {
+        key: "Top 100 Stocks",
+        shortLabel: "Top 100 Stocks",
+        subtitle: "Most Active, Nifty 50 & Nifty Next 50",
+        wellBg: "bg-gradient-to-br from-teal-500 via-emerald-600 to-cyan-700",
+        cardTint: "from-teal-50/90 to-white",
+        text: "text-teal-700",
+        ring: "ring-teal-500",
+        icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 19v-5.5m5.5 5.5V9.5m5.5 9.5V5.5M4.5 19h16" /></svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      portal: "USER", // 'USER' | 'ADMIN'
+      isAdminAuthenticated: sessionStorage.getItem(STORAGE_KEY_ADMIN_AUTH) === "true",
+      authMethod: "CREDS", // 'CREDS' | 'PIN'
+      expandedFrame: false,
+
+      // User Console State
+      userBottomTab: "ICONS", // 'ICONS' | 'FEED' | 'SAVED'
+      activeCategory: "Fuel Prices",
+      searchQuery: "",
+      searchAllCategories: false,
+      subFilter: "ALL",
+      compactIcons: false,
+      userValueViewMode: "CARDS", // 'CARDS' | 'TABLE'
+      adScrollPaused: false,
+      savedIds: JSON.parse(localStorage.getItem(STORAGE_KEY_SAVED) || "[]"),
+
+      // Slow Scroll State
+      slowScrollEnabled: false,
+      slowScrollPausedByUser: false,
+      scrollSpeed: 0.9,
+      scrollAccumulator: 0,
+      rafId: null,
+
+      // Admin Console State
+      adminTab: "MANAGE", // 'MANAGE' | 'LIVEFEED' | 'ADS' | 'BROADCAST'
+      adminCategory: "Fuel Prices",
+      editingRowIndex: null
+    };
+
+    // =========================================================================
+    // 4. INITIALIZATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadBroadcastSettings();
+      renderScrollingAds();
+      updateRecordCounts();
+      renderUserCategoryIcons();
+      selectUserCategory("Fuel Prices", false);
+      initAdminCategoryDropdowns();
+      renderAdminAdsList();
+      setupScrollInteractions();
+    });
+
+    function toggleDesktopFrameMode() {
+      state.expandedFrame = !state.expandedFrame;
+      const shell = document.getElementById("appShell");
+      const btn = document.getElementById("btnToggleFrameMode");
+      if (state.expandedFrame) {
+        shell.classList.remove("sm:w-[430px]");
+        shell.classList.add("sm:w-[780px]");
+        btn.textContent = "Phone Frame";
+      } else {
+        shell.classList.remove("sm:w-[780px]");
+        shell.classList.add("sm:w-[430px]");
+        btn.textContent = "Expand Width";
+      }
+    }
+
+    function updateRecordCounts() {
+      let total = 0;
+      Object.keys(MARKET_DATA).forEach(k => {
+        total += (MARKET_DATA[k]?.rows?.length || 0);
+      });
+      document.getElementById("userTotalRecordsPill").textContent = `${total} items`;
+    }
+
+    // =========================================================================
+    // 5. PORTAL SWITCHING & SEPARATE ADMIN LOGIN GATE
+    // =========================================================================
+    function switchPortal(targetPortal) {
+      state.portal = targetPortal;
+
+      const userView = document.getElementById("userConsoleView");
+      const loginView = document.getElementById("adminLoginView");
+      const adminView = document.getElementById("adminConsoleView");
+
+      const btnUser = document.getElementById("switchUserBtn");
+      const btnAdmin = document.getElementById("switchAdminBtn");
+      const adminLabel = document.getElementById("adminSwitchLabel");
+      const lockIcon = document.getElementById("adminLockIcon");
+
+      // Stop slow-scroll when leaving User Console
+      if (targetPortal !== "USER" && state.slowScrollEnabled) {
+        toggleSlowScroll();
+      }
+
+      if (targetPortal === "USER") {
+        userView.classList.remove("hidden");
+        loginView.classList.add("hidden");
+        adminView.classList.add("hidden");
+
+        btnUser.className = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-indigo-600 text-white shadow-xs";
+        btnAdmin.className = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-300 hover:text-white flex items-center gap-1";
+
+        // Refresh user console in case admin edited data
+        updateRecordCounts();
+        renderScrollingAds();
+        renderUserCategoryIcons();
+        renderUserData();
+      } else {
+        // Admin Portal Requested
+        btnUser.className = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-300 hover:text-white";
+        btnAdmin.className = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-amber-500 text-slate-950 shadow-xs flex items-center gap-1";
+
+        if (state.isAdminAuthenticated) {
+          userView.classList.add("hidden");
+          loginView.classList.add("hidden");
+          adminView.classList.remove("hidden");
+          adminLabel.textContent = "Admin On";
+          lockIcon.classList.add("hidden");
+          selectAdminCategory(state.adminCategory);
+        } else {
+          userView.classList.add("hidden");
+          loginView.classList.remove("hidden");
+          adminView.classList.add("hidden");
+          document.getElementById("adminLoginError").classList.add("hidden");
+        }
+      }
+    }
+
+    function switchAuthMethod(method) {
+      state.authMethod = method;
+      const credsTab = document.getElementById("authTabCreds");
+      const pinTab = document.getElementById("authTabPin");
+      const credsFields = document.getElementById("credsFields");
+      const pinFields = document.getElementById("pinFields");
+
+      if (method === "CREDS") {
+        credsTab.className = "py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition";
+        pinTab.className = "py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+        credsFields.classList.remove("hidden");
+        pinFields.classList.add("hidden");
+      } else {
+        pinTab.className = "py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition";
+        credsTab.className = "py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+        pinFields.classList.remove("hidden");
+        credsFields.classList.add("hidden");
+      }
+    }
+
+    function autoFillDemoAdmin() {
+      if (state.authMethod === "CREDS") {
+        document.getElementById("adminEmailInput").value = "admin@bharatpulse.in";
+        document.getElementById("adminPasswordInput").value = "Admin@2026";
+      } else {
+        document.getElementById("adminPinInput").value = "2026";
+      }
+      showToast("Demo admin credentials filled", "info");
+    }
+
+    function handleAdminLoginSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("adminLoginError");
+      let valid = false;
+
+      if (state.authMethod === "CREDS") {
+        const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+        const pass = document.getElementById("adminPasswordInput").value.trim();
+        if ((email === "admin@bharatpulse.in" || email === "admin") && pass === "Admin@2026") {
+          valid = true;
+        }
+      } else {
+        const pin = document.getElementById("adminPinInput").value.trim();
+        if (pin === "2026") {
+          valid = true;
+        }
+      }
+
+      if (valid) {
+        state.isAdminAuthenticated = true;
+        sessionStorage.setItem(STORAGE_KEY_ADMIN_AUTH, "true");
+        errBox.classList.add("hidden");
+        showToast("Admin Console unlocked!", "success");
+        switchPortal("ADMIN");
+      } else {
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminAuthenticated = false;
+      sessionStorage.removeItem(STORAGE_KEY_ADMIN_AUTH);
+      document.getElementById("adminSwitchLabel").textContent = "Admin";
+      document.getElementById("adminLockIcon").classList.remove("hidden");
+      showToast("Logged out of Admin Console", "info");
+      switchPortal("USER");
+    }
+
+    // =========================================================================
+    // 6. USER CONSOLE: 12 ICONS, SCROLLING ADS, BOTTOM TABS, SEARCH & SLOW SCROLL
+    // =========================================================================
+    function renderScrollingAds() {
+      const track = document.getElementById("adMarqueeTrack");
+      if (!track || !SCROLLING_ADS.length) return;
+
+      const makeCardsHtml = () =>
+        SCROLLING_ADS.map(ad => `
+          <div class="w-60 shrink-0 rounded-xl bg-gradient-to-br ${ad.accent || "from-indigo-500/20 to-slate-800/60 border-indigo-400/30 text-indigo-100"} border p-2.5 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <span class="px-1.5 py-0.5 rounded bg-black/30 text-[9px] font-extrabold uppercase tracking-wider truncate">
+                ${escapeHtml(ad.badge)}
+              </span>
+              <span class="text-[9px] font-semibold opacity-75">Ad</span>
+            </div>
+            <div class="text-xs font-extrabold text-white leading-snug line-clamp-1">${escapeHtml(ad.title)}</div>
+            <div class="text-[10px] opacity-85 leading-tight line-clamp-1 mt-0.5">${escapeHtml(ad.sub)}</div>
+          </div>
+        `).join("");
+
+      // Duplicate track items for seamless infinite marquee scroll
+      track.innerHTML = `<div class="flex gap-2.5">${makeCardsHtml()}</div><div class="flex gap-2.5" aria-hidden="true">${makeCardsHtml()}</div>`;
+    }
+
+    function toggleAdScrollPause() {
+      state.adScrollPaused = !state.adScrollPaused;
+      const container = document.getElementById("adScrollContainer");
+      const btn = document.getElementById("btnToggleAdScroll");
+      if (state.adScrollPaused) {
+        container.classList.add("paused");
+        btn.textContent = "Resume Ads";
+      } else {
+        container.classList.remove("paused");
+        btn.textContent = "Pause Ads";
+      }
+    }
+
+    function toggleUserValueViewMode() {
+      state.userValueViewMode = state.userValueViewMode === "CARDS" ? "TABLE" : "CARDS";
+      const btn = document.getElementById("btnUserValueMode");
+      btn.textContent = state.userValueViewMode === "CARDS" ? "Table View" : "Grid Cards";
+      renderUserData();
+    }
+
+    function renderUserCategoryIcons() {
+      const grid = document.getElementById("userCategoryIconsGrid");
+      grid.innerHTML = CATEGORY_CONFIG.map(cat => {
+        const count = MARKET_DATA[cat.key]?.rows?.length || 0;
+        const isActive = state.activeCategory === cat.key;
+
+        if (state.compactIcons) {
+          return `
+            <button
+              onclick="selectUserCategory('${escapeQuotes(cat.key)}', true)"
+              class="app-icon-tile shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl border shadow-tile transition text-left ${
+                isActive
+                  ? `bg-gradient-to-br ${cat.cardTint} border-indigo-600 ring-2 ${cat.ring}`
+                  : `bg-gradient-to-br ${cat.cardTint} border-slate-200/90 hover:border-slate-300`
+              }"
+            >
+              <div class="w-8 h-8 rounded-xl ${cat.wellBg} flex items-center justify-center shrink-0 shadow-xs">
+                ${cat.icon}
+              </div>
+              <div>
+                <div class="text-[11px] font-extrabold text-slate-900 whitespace-nowrap">${cat.shortLabel}</div>
+                <div class="text-[9px] font-bold ${cat.text}">${count} values</div>
+              </div>
+            </button>
+          `;
+        }
+
+        return `
+          <button
+            onclick="selectUserCategory('${escapeQuotes(cat.key)}', true)"
+            class="app-icon-tile flex flex-col items-center justify-center p-2.5 rounded-2xl border shadow-tile text-center relative ${
+              isActive
+                ? `bg-gradient-to-b ${cat.cardTint} border-indigo-600 ring-2 ${cat.ring} shadow-glow`
+                : `bg-gradient-to-b ${cat.cardTint} border-slate-200/80 hover:border-slate-300 hover:shadow-md`
+            }"
+          >
+            <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold tracking-tight ${
+              isActive ? "bg-slate-900 text-white" : "bg-white/90 text-slate-700 border border-slate-200/80"
+            }">
+              ${count}
+            </span>
+            <div class="w-11 h-11 rounded-2xl ${cat.wellBg} flex items-center justify-center mb-1.5 mt-0.5 shadow-sm ring-1 ring-white/40">
+              ${cat.icon}
+            </div>
+            <span class="text-[11px] font-extrabold text-slate-900 leading-tight line-clamp-1">
+              ${cat.shortLabel}
+            </span>
+            <span class="text-[9px] font-semibold ${cat.text} line-clamp-1 mt-0.5">
+              ${count} items
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleUserIconStrip() {
+      state.compactIcons = !state.compactIcons;
+      const grid = document.getElementById("userCategoryIconsGrid");
+      const btn = document.getElementById("btnUserIconMode");
+      if (state.compactIcons) {
+        grid.className = "flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 transition-all";
+        btn.textContent = "Show Grid (12)";
+      } else {
+        grid.className = "grid grid-cols-3 gap-2 transition-all";
+        btn.textContent = "Compact Strip";
+      }
+      renderUserCategoryIcons();
+    }
+
+    function selectUserCategory(catKey, scrollToFeed = false) {
+      state.activeCategory = catKey;
+      state.subFilter = "ALL";
+      state.scrollAccumulator = 0;
+
+      if (state.userBottomTab === "SAVED") {
+        switchUserBottomTab("ICONS");
+      }
+
+      const iconBox = document.getElementById("userActiveCatIcon");
+      const titleEl = document.getElementById("userActiveCatTitle");
+      const subEl = document.getElementById("userActiveCatSubtitle");
+      const allBtn = document.getElementById("btnUserAllSheets");
+
+      if (catKey === "ALL") {
+        iconBox.className = "w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0";
+        iconBox.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>`;
+        titleEl.textContent = "All 12 Categories";
+        subEl.textContent = "Combined live feed across all sheets";
+        allBtn.className = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shrink-0";
+      } else {
+        const meta = CATEGORY_CONFIG.find(c => c.key === catKey) || CATEGORY_CONFIG[0];
+        iconBox.className = `w-10 h-10 rounded-xl ${meta.wellBg} flex items-center justify-center shrink-0 shadow-xs`;
+        iconBox.innerHTML = meta.icon;
+        titleEl.textContent = catKey;
+        subEl.textContent = meta.subtitle;
+        allBtn.className = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 shrink-0";
+      }
+
+      renderUserCategoryIcons();
+      renderUserSubFilters();
+      renderUserData();
+
+      if (scrollToFeed) {
+        const feedHeader = titleEl.closest(".bg-white");
+        if (feedHeader) {
+          feedHeader.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    }
+
+    function renderUserSubFilters() {
+      const bar = document.getElementById("userSubFilterBar");
+      let options = [];
+
+      if (state.activeCategory === "National & Intl News") options = ["ALL", "National", "International"];
+      else if (state.activeCategory === "Weather Reports") options = ["ALL", "North", "South", "West", "East", "Central"];
+      else if (state.activeCategory === "Top 100 Stocks") options = ["ALL", "Most Active by Volume", "Nifty 50 Large-Cap", "Nifty Next 50 & Large-Cap"];
+      else if (state.activeCategory === "Chicken & Meat") options = ["ALL", "Chicken", "Mutton", "Fish"];
+      else if (state.activeCategory === "Gold & Silver") options = ["ALL", "Gold", "Silver", "Platinum"];
+      else if (state.activeCategory === "Grocery & Rice") options = ["ALL", "Rice", "Dairy", "Poultry"];
+      else if (state.activeCategory === "Vehicle Prices") options = ["ALL", "Petrol", "Electric (EV)"];
+      else if (state.activeCategory === "Fuel Prices") options = ["ALL", "Petrol", "Diesel", "CNG", "Auto LPG"];
+      else if (state.activeCategory === "Vegetable Prices") options = ["ALL", "Onion", "Potato", "Tomato", "Cauliflower", "Beans", "Bitter Gourd"];
+      else if (state.activeCategory === "LPG & Gas") options = ["ALL", "Domestic 14.2 Kg", "Commercial 19 Kg"];
+
+      if (options.length === 0) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+
+      bar.classList.remove("hidden");
+      bar.innerHTML = options.map(opt => {
+        const active = state.subFilter === opt;
+        return `
+          <button
+            onclick="setUserSubFilter('${escapeQuotes(opt)}')"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${
+              active ? "bg-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-600"
+            }"
+          >
+            ${opt === "ALL" ? "All Values" : opt}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function setUserSubFilter(val) {
+      state.subFilter = val;
+      renderUserSubFilters();
+      renderUserData();
+    }
+
+    function handleUserSearch(val) {
+      state.searchQuery = val.trim();
+      const clearBtn = document.getElementById("userClearSearchBtn");
+      if (state.searchQuery.length > 0) clearBtn.classList.remove("hidden");
+      else clearBtn.classList.add("hidden");
+
+      if (state.userBottomTab === "SAVED") switchUserBottomTab("ICONS");
+      renderUserData();
+    }
+
+    function clearUserSearch() {
+      const inp = document.getElementById("userSearchInput");
+      inp.value = "";
+      state.searchQuery = "";
+      document.getElementById("userClearSearchBtn").classList.add("hidden");
+      renderUserData();
+    }
+
+    function toggleUserSearchScope() {
+      state.searchAllCategories = !state.searchAllCategories;
+      const btn = document.getElementById("userSearchScopeBtn");
+      if (state.searchAllCategories) {
+        btn.textContent = "All 12";
+        btn.className = "px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600 text-white";
+      } else {
+        btn.textContent = "Tab";
+        btn.className = "px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white border border-slate-200 text-slate-600";
+      }
+      renderUserData();
+    }
+
+    function switchUserBottomTab(tabName) {
+      state.userBottomTab = tabName;
+      const homeView = document.getElementById("userTabHome");
+      const savedView = document.getElementById("userTabSaved");
+      const viewport = document.getElementById("userScrollViewport");
+
+      const navBtns = {
+        ICONS: document.getElementById("navBtnIcons"),
+        FEED: document.getElementById("navBtnFeed"),
+        SAVED: document.getElementById("navBtnSaved")
+      };
+
+      Object.values(navBtns).forEach(b => {
+        b.className = "flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition";
+      });
+
+      if (tabName === "SAVED") {
+        homeView.classList.add("hidden");
+        savedView.classList.remove("hidden");
+        navBtns.SAVED.className = "flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-600 bg-indigo-50/80 font-bold transition";
+        renderSavedWatchlist();
+      } else {
+        savedView.classList.add("hidden");
+        homeView.classList.remove("hidden");
+        if (tabName === "ICONS") {
+          navBtns.ICONS.className = "flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-600 bg-indigo-50/80 font-bold transition";
+          viewport.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (tabName === "FEED") {
+          navBtns.FEED.className = "flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-600 bg-indigo-50/80 font-bold transition";
+          const feedCard = document.getElementById("userActiveCatTitle").closest(".bg-white");
+          if (feedCard) feedCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    }
+
+    function focusUserSearchTab() {
+      switchUserBottomTab("ICONS");
+      if (!state.searchAllCategories) toggleUserSearchScope();
+      const inp = document.getElementById("userSearchInput");
+      inp.focus();
+      showToast("Searching across all 12 categories", "info");
+    }
+
+    // =========================================================================
+    // 7. USER CONSOLE DATA RENDERER (Mobile-Optimized Cards + Tables)
+    // =========================================================================
+    function renderUserData() {
+      const target = document.getElementById("userDataRenderTarget");
+      const badge = document.getElementById("userActiveMatchBadge");
+
+      const catsToRender =
+        state.activeCategory === "ALL" || (state.searchQuery && state.searchAllCategories)
+          ? CATEGORY_CONFIG.map(c => c.key).filter(k => MARKET_DATA[k])
+          : [state.activeCategory];
+
+      let totalMatches = 0;
+      let blocks = [];
+
+      catsToRender.forEach(catKey => {
+        const sheet = MARKET_DATA[catKey];
+        if (!sheet) return;
+
+        let rows = sheet.rows;
+        if (state.activeCategory === catKey && state.subFilter !== "ALL") {
+          const sf = state.subFilter.toLowerCase();
+          const matchingCol = sheet.columns.find(c => c.toLowerCase().includes(sf));
+          if (matchingCol) {
+            rows = rows.filter(r => String(r[matchingCol] ?? "").trim() !== "");
+          } else {
+            rows = rows.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(sf)));
+          }
+        }
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          rows = rows.filter(
+            r => catKey.toLowerCase().includes(q) || Object.values(r).some(v => String(v).toLowerCase().includes(q))
+          );
+        }
+
+        totalMatches += rows.length;
+        if (rows.length === 0 && catsToRender.length > 1) return;
+
+        let html = "";
+
+        if (catsToRender.length > 1) {
+          html += `
+            <div class="bg-slate-100 px-3.5 py-2 flex items-center justify-between sticky top-0 z-10 border-y border-slate-200">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">${catKey}</span>
+              <span class="text-[10px] font-bold text-slate-500">${rows.length} items</span>
+            </div>
+          `;
+        }
+
+        if (rows.length === 0) {
+          html += `
+            <div class="p-8 text-center">
+              <p class="text-xs font-bold text-slate-700">No matches found in ${catKey}</p>
+              <p class="text-[11px] text-slate-400 mt-1">Try switching search scope to "All 12" or clearing filter</p>
+            </div>
+          `;
+        } else if (state.userValueViewMode === "TABLE" && catKey !== "Panchangam" && catKey !== "National & Intl News") {
+          html += `
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold">
+                    ${sheet.columns.map(c => `<th class="py-2 px-2.5 whitespace-nowrap">${escapeHtml(c)}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rows.map(r => `
+                    <tr class="hover:bg-indigo-50/40">
+                      ${sheet.columns.map(c => `<td class="py-2 px-2.5 whitespace-nowrap font-medium text-slate-800">${highlightText(String(r[c] ?? "—"))}</td>`).join("")}
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          html += rows.map((row, idx) => renderMobileRecordCard(catKey, sheet.columns, row, idx)).join("");
+        }
+
+        blocks.push(html);
+      });
+
+      badge.textContent = totalMatches;
+      target.innerHTML = blocks.length > 0 ? blocks.join("") : `<div class="p-8 text-center text-xs text-slate-500">No matching records found.</div>`;
+    }
+
+    function renderMobileRecordCard(catKey, columns, row, idx) {
+      const itemId = `${catKey}::${idx}::${Object.values(row)[1] || ""}`;
+      const isSaved = state.savedIds.includes(itemId);
+      const starBtn = `
+        <button
+          onclick="toggleSaveWatchlist('${escapeQuotes(itemId)}')"
+          class="p-1.5 rounded-lg ${isSaved ? "text-amber-500 bg-amber-50" : "text-slate-300 hover:text-slate-500"} transition shrink-0"
+          title="Save to Watchlist"
+        >
+          <svg class="w-4 h-4" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+          </svg>
+        </button>
+      `;
+
+      // 1. Panchangam Card
+      if (catKey === "Panchangam") {
+        const attr = row["Attribute"] || "";
+        const isAvoid = attr.toLowerCase().includes("avoid");
+        const isGood = attr.toLowerCase().includes("auspicious");
+        return `
+          <div class="p-3.5 flex items-start justify-between gap-2 ${isGood ? "bg-emerald-50/40" : isAvoid ? "bg-amber-50/40" : "bg-white"}">
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700">${highlightText(attr)}</span>
+                ${isGood ? `<span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">Auspicious</span>` : ""}
+                ${isAvoid ? `<span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">Avoid</span>` : ""}
+              </div>
+              <div class="text-xs font-bold text-slate-900">${highlightText(row["Details & Timings (IST)"])}</div>
+            </div>
+            ${starBtn}
+          </div>
+        `;
+      }
+
+      // 2. News Card
+      if (catKey === "National & Intl News") {
+        const isNat = (row["Scope"] || "").toLowerCase() === "national";
+        return `
+          <div class="p-3.5 space-y-1.5 bg-white">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isNat ? "bg-orange-100 text-orange-800" : "bg-blue-100 text-blue-800"}">
+                  #${row["Rank"]} ${highlightText(row["Scope"])}
+                </span>
+                <span class="text-[10px] font-semibold text-slate-500">${highlightText(row["Category / Region"])}</span>
+              </div>
+              ${starBtn}
+            </div>
+            <h3 class="text-xs font-extrabold text-slate-900 leading-snug">${highlightText(row["Headline"])}</h3>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${highlightText(row["Key Details"])}</p>
+          </div>
+        `;
+      }
+
+      // 3. Weather Card
+      if (catKey === "Weather Reports") {
+        return `
+          <div class="p-3.5 space-y-1.5 bg-white">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-cyan-700">${highlightText(row["Region"])} • ${highlightText(row["State / UT"])}</span>
+                <h3 class="text-xs font-extrabold text-slate-900">${highlightText(row["City"])}</h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-[11px] font-extrabold">
+                  ${highlightText(row["Max / Min Temp"])}
+                </span>
+                ${starBtn}
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${highlightText(row["Sky & IMD Weather Alert Summary"])}</p>
+          </div>
+        `;
+      }
+
+      // 4. General Market / Price / Stock Mobile Card
+      const displayCols = columns.filter(c => c !== "Date");
+      const primaryTitle = row[displayCols[1]] || row[displayCols[0]] || "";
+      const subTitle = displayCols[0] === "Rank"
+        ? `#${row["Rank"]} • ${row[displayCols[1]] || ""}`
+        : `${row[displayCols[0]] || ""}`;
+
+      const metricCols = displayCols.slice(2);
+
+      return `
+        <div class="p-3.5 bg-white hover:bg-slate-50/80 transition space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold text-slate-500 truncate">${highlightText(subTitle)}</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">${highlightText(primaryTitle)}</div>
+            </div>
+            ${starBtn}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            ${metricCols.map(col => {
+              const raw = String(row[col] ?? "—");
+              const isRupee = col.includes("(₹");
+              const isChange = col.includes("Change");
+              let valHtml = highlightText(raw);
+
+              if (isRupee && !isNaN(parseFloat(raw))) {
+                valHtml = `₹${highlightText(formatIndianNumber(parseFloat(raw)))}`;
+              } else if (isChange) {
+                const n = parseFloat(raw.replace(/[+%]/g, ""));
+                const cls = n > 0 ? "text-emerald-700 bg-emerald-50" : n < 0 ? "text-rose-700 bg-rose-50" : "text-slate-600 bg-slate-100";
+                valHtml = `<span class="px-1.5 py-0.5 rounded font-extrabold ${cls}">${highlightText(raw)}</span>`;
+              }
+
+              return `
+                <div class="bg-slate-50 rounded-lg px-2 py-1.5 border border-slate-100">
+                  <div class="text-[9px] font-semibold text-slate-400 truncate">${col.replace(" (₹)", "").replace(" (₹/L)", "").replace(" (₹/Kg)", "")}</div>
+                  <div class="text-[11px] font-bold text-slate-900 tabular-nums truncate mt-0.5">${valHtml}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSaveWatchlist(itemId) {
+      const idx = state.savedIds.indexOf(itemId);
+      if (idx === -1) {
+        state.savedIds.push(itemId);
+        showToast("Pinned to Saved Watchlist", "success");
+      } else {
+        state.savedIds.splice(idx, 1);
+        showToast("Removed from Watchlist", "info");
+      }
+      localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(state.savedIds));
+      document.getElementById("savedCountBadge").textContent = state.savedIds.length;
+      renderUserData();
+      if (state.userBottomTab === "SAVED") renderSavedWatchlist();
+    }
+
+    function renderSavedWatchlist() {
+      const container = document.getElementById("savedItemsContainer");
+      document.getElementById("savedCountBadge").textContent = state.savedIds.length;
+
+      if (state.savedIds.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+            <p class="text-xs font-bold text-slate-700">No saved items yet</p>
+            <p class="text-[11px] text-slate-400 mt-1">Tap the star icon on any price, stock, or Panchangam card to bookmark it here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let cards = [];
+      state.savedIds.forEach(id => {
+        const [catKey, idxStr] = id.split("::");
+        const row = MARKET_DATA[catKey]?.rows?.[parseInt(idxStr, 10)];
+        if (row) {
+          cards.push(`
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+              <div class="bg-slate-100 px-3 py-1 text-[10px] font-extrabold uppercase text-indigo-700">${catKey}</div>
+              ${renderMobileRecordCard(catKey, MARKET_DATA[catKey].columns, row, parseInt(idxStr, 10))}
+            </div>
+          `);
+        }
+      });
+      container.innerHTML = cards.join("");
+    }
+
+    // =========================================================================
+    // 9. ADMIN CONSOLE: CRUD, CSV/XLSX LIVE FEED, ADS & LIVE TICKER
+    // =========================================================================
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      const panels = {
+        MANAGE: document.getElementById("adminPanelManage"),
+        LIVEFEED: document.getElementById("adminPanelLiveFeed"),
+        ADS: document.getElementById("adminPanelAds"),
+        BROADCAST: document.getElementById("adminPanelBroadcast")
+      };
+      const btns = {
+        MANAGE: document.getElementById("adminTabBtnManage"),
+        LIVEFEED: document.getElementById("adminTabBtnLiveFeed"),
+        ADS: document.getElementById("adminTabBtnAds"),
+        BROADCAST: document.getElementById("adminTabBtnBroadcast")
+      };
+
+      Object.keys(panels).forEach(k => {
+        if (k === tab) {
+          panels[k].classList.remove("hidden");
+          btns[k].className = "py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition";
+        } else {
+          panels[k].classList.add("hidden");
+          btns[k].className = "py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        }
+      });
+
+      if (tab === "ADS") renderAdminAdsList();
+    }
+
+    function initAdminCategoryDropdowns() {
+      const select = document.getElementById("adminCategorySelect");
+      const liveSelect = document.getElementById("liveFeedTargetCat");
+      const opts = CATEGORY_CONFIG.map(c => `<option value="${c.key}">${c.key}</option>`).join("");
+      select.innerHTML = opts;
+      liveSelect.innerHTML = opts;
+    }
+
+    function selectAdminCategory(catKey) {
+      state.adminCategory = catKey;
+      state.editingRowIndex = null;
+      document.getElementById("adminCategorySelect").value = catKey;
+      document.getElementById("adminAddRowForm").classList.add("hidden");
+      renderAdminAddFormFields();
+      renderAdminTable();
+    }
+
+    function renderAdminAddFormFields() {
+      const sheet = MARKET_DATA[state.adminCategory];
+      if (!sheet) return;
+      const container = document.getElementById("adminAddRowFields");
+      container.innerHTML = sheet.columns.map(col => `
+        <div>
+          <label class="block text-[10px] font-bold text-emerald-900 mb-0.5">${col}</label>
+          <input
+            type="text"
+            name="${escapeHtml(col)}"
+            value="${col === "Date" ? "2026-12-09" : ""}"
+            placeholder="Enter ${col}"
+            required
+            class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-xs text-slate-900"
+          />
+        </div>
+      `).join("");
+    }
+
+    function toggleAddRowForm() {
+      const form = document.getElementById("adminAddRowForm");
+      form.classList.toggle("hidden");
+      if (!form.classList.contains("hidden")) renderAdminAddFormFields();
+    }
+
+    function handleAdminAddRow(e) {
+      e.preventDefault();
+      const form = e.target;
+      const sheet = MARKET_DATA[state.adminCategory];
+      const newRow = {};
+      sheet.columns.forEach(col => {
+        newRow[col] = form.elements[col]?.value?.trim() || "";
+      });
+      sheet.rows.unshift(newRow);
+      persistMarketData();
+      updateRecordCounts();
+      form.classList.add("hidden");
+      renderAdminTable();
+      showToast(`Added new row to ${state.adminCategory}`, "success");
+    }
+
+    function renderAdminTable() {
+      const sheet = MARKET_DATA[state.adminCategory];
+      const container = document.getElementById("adminRecordsContainer");
+      const countBadge = document.getElementById("adminCategoryRowCount");
+      const query = document.getElementById("adminRowSearchInput").value.trim().toLowerCase();
+
+      if (!sheet) return;
+      countBadge.textContent = `${sheet.rows.length} rows`;
+
+      const indexedRows = sheet.rows
+        .map((row, originalIdx) => ({ row, originalIdx }))
+        .filter(({ row }) => !query || Object.values(row).some(v => String(v).toLowerCase().includes(query)));
+
+      if (indexedRows.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">No rows match filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = indexedRows.map(({ row, originalIdx }) => {
+        const isEditing = state.editingRowIndex === originalIdx;
+
+        if (isEditing) {
+          return `
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-amber-900">Editing Row #${originalIdx + 1}</span>
+                <button onclick="cancelAdminEdit()" class="text-[11px] font-bold text-slate-600">Cancel</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${sheet.columns.map(col => `
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-600">${col}</label>
+                    <input
+                      id="edit_cell_${originalIdx}_${escapeHtml(col)}"
+                      type="text"
+                      value="${escapeHtml(String(row[col] ?? ""))}"
+                      class="w-full px-2 py-1 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-slate-900"
+                    />
+                  </div>
+                `).join("")}
+              </div>
+              <button
+                onclick="saveAdminEdit(${originalIdx})"
+                class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800 transition"
+              >
+                Save &amp; Update Live
+              </button>
+            </div>
+          `;
+        }
+
+        const primaryCol = sheet.columns[1] || sheet.columns[0];
+        const secondaryCol = sheet.columns[2] || sheet.columns[0];
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold text-slate-400">#${originalIdx + 1} • ${escapeHtml(String(row[primaryCol] || ""))}</span>
+                <h4 class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(String(row[secondaryCol] || ""))}</h4>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  onclick="startAdminEdit(${originalIdx})"
+                  class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold"
+                >
+                  Edit
+                </button>
+                <button
+                  onclick="deleteAdminRow(${originalIdx})"
+                  class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px] font-bold"
+                >
+                  Del
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${sheet.columns.slice(2).map(col => `
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-medium text-slate-700">
+                  <strong class="text-slate-500">${col}:</strong> ${escapeHtml(String(row[col] ?? "—"))}
+                </span>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startAdminEdit(idx) {
+      state.editingRowIndex = idx;
+      renderAdminTable();
+    }
+
+    function cancelAdminEdit() {
+      state.editingRowIndex = null;
+      renderAdminTable();
+    }
+
+    function saveAdminEdit(idx) {
+      const sheet = MARKET_DATA[state.adminCategory];
+      const updated = {};
+      sheet.columns.forEach(col => {
+        const el = document.getElementById(`edit_cell_${idx}_${escapeHtml(col)}`);
+        updated[col] = el ? el.value.trim() : sheet.rows[idx][col];
+      });
+      sheet.rows[idx] = updated;
+      state.editingRowIndex = null;
+      persistMarketData();
+      renderAdminTable();
+      showToast("Row updated & synced to User Console!", "success");
+    }
+
+    function deleteAdminRow(idx) {
+      const sheet = MARKET_DATA[state.adminCategory];
+      sheet.rows.splice(idx, 1);
+      persistMarketData();
+      updateRecordCounts();
+      renderAdminTable();
+      showToast("Row deleted", "info");
+    }
+
+    // --- LIVE FEED UPDATE (.CSV & .XLSX) WITH PREVIEW & COMMIT MODES ---
+    function matchCategoryByHeadersOrName(sheetName, headers) {
+      const direct = CATEGORY_CONFIG.find(c => c.key.toLowerCase() === String(sheetName).trim().toLowerCase());
+      if (direct) return direct.key;
+
+      const hJoined = headers.join(" ").toLowerCase();
+      if (hJoined.includes("petrol") && hJoined.includes("diesel")) return "Fuel Prices";
+      if (hJoined.includes("cut / variety") || hJoined.includes("broiler")) return "Chicken & Meat";
+      if (hJoined.includes("purity / hallmark") || hJoined.includes("karat")) return "Gold & Silver";
+      if (hJoined.includes("commodity / brand")) return "Grocery & Rice";
+      if (hJoined.includes("domestic 14.2") || hJoined.includes("commercial 19")) return "LPG & Gas";
+      if (hJoined.includes("onion") && hJoined.includes("tomato")) return "Vegetable Prices";
+      if (hJoined.includes("index / indicator") || hJoined.includes("closing value")) return "Stock Market";
+      if (hJoined.includes("brand & model") || hJoined.includes("ex-showroom")) return "Vehicle Prices";
+      if (hJoined.includes("nakshatram") || hJoined.includes("tithi") || hJoined.includes("details & timings")) return "Panchangam";
+      if (hJoined.includes("headline") && hJoined.includes("key details")) return "National & Intl News";
+      if (hJoined.includes("max / min temp") || hJoined.includes("imd weather")) return "Weather Reports";
+      if (hJoined.includes("nse ticker") || hJoined.includes("last price")) return "Top 100 Stocks";
+
+      return null;
+    }
+
+    function extractTableFromMatrix(rawMatrix) {
+      const headerIdx = rawMatrix.findIndex(r => r.filter(c => String(c).trim() !== "").length >= 2);
+      if (headerIdx === -1) return null;
+      const headers = rawMatrix[headerIdx].map(h => String(h).trim()).filter(Boolean);
+      if (!headers.length) return null;
+
+      const rows = [];
+      for (let i = headerIdx + 1; i < rawMatrix.length; i++) {
+        const rowArr = rawMatrix[i];
+        if (!rowArr || rowArr.filter(c => String(c).trim() !== "").length < 2) continue;
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = rowArr[idx] !== undefined ? String(rowArr[idx]).trim() : "";
+        });
+        rows.push(obj);
+      }
+      return rows.length ? { columns: headers, rows } : null;
+    }
+
+    function handleLiveFeedFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      document.getElementById("liveFeedSelectedFileName").textContent = `Selected: ${file.name}`;
+
+      const reader = new FileReader();
+      const isCsv = file.name.toLowerCase().endsWith(".csv") || file.type === "text/csv";
+
+      reader.onload = function (e) {
+        try {
+          let parsedSheets = {};
+          if (isCsv) {
+            const text = e.target.result;
+            const wb = XLSX.read(text, { type: "string" });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+            const extracted = extractTableFromMatrix(matrix);
+            if (extracted) {
+              const targetHint = document.getElementById("liveFeedTargetCat").value;
+              const matched = matchCategoryByHeadersOrName(file.name.replace(/\.csv$/i, ""), extracted.columns) || targetHint;
+              parsedSheets[matched] = extracted;
+            }
+          } else {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: "array" });
+            wb.SheetNames.forEach(sName => {
+              if (sName.toLowerCase().includes("overview")) return;
+              const ws = wb.Sheets[sName];
+              const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+              const extracted = extractTableFromMatrix(matrix);
+              if (extracted) {
+                const matched = matchCategoryByHeadersOrName(sName, extracted.columns);
+                if (matched) parsedSheets[matched] = extracted;
+              }
+            });
+          }
+
+          const keys = Object.keys(parsedSheets);
+          if (!keys.length) {
+            showToast("Could not detect valid rows in uploaded file.", "error");
+            return;
+          }
+
+          stagedLiveFeed = { fileName: file.name, sheets: parsedSheets };
+          renderLiveFeedPreview();
+          showToast(`Staged ${keys.length} sheet(s) from ${file.name}`, "info");
+        } catch (err) {
+          console.error(err);
+          showToast("Error parsing .CSV / .XLSX file.", "error");
+        }
+      };
+
+      if (isCsv) reader.readAsText(file);
+      else reader.readAsArrayBuffer(file);
+      event.target.value = "";
+    }
+
+    function renderLiveFeedPreview() {
+      const card = document.getElementById("liveFeedPreviewCard");
+      const summary = document.getElementById("liveFeedPreviewSummary");
+      const list = document.getElementById("liveFeedPreviewRows");
+
+      if (!stagedLiveFeed) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      const entries = Object.entries(stagedLiveFeed.sheets);
+      const totalRows = entries.reduce((acc, [, v]) => acc + v.rows.length, 0);
+      summary.textContent = `${stagedLiveFeed.fileName} • ${entries.length} sheet(s), ${totalRows} rows`;
+
+      list.innerHTML = entries.map(([cat, payload]) => {
+        const sample = JSON.stringify(payload.rows[0] || {}).slice(0, 110);
+        return `<div class="py-1 border-b border-slate-100 last:border-0"><strong>${escapeHtml(cat)}</strong> (${payload.rows.length} rows): <span class="text-slate-500">${escapeHtml(sample)}</span></div>`;
+      }).join("");
+    }
+
+    function clearStagedLiveFeed() {
+      stagedLiveFeed = null;
+      document.getElementById("liveFeedSelectedFileName").textContent = "Supports comma/tab CSV & multi-sheet Excel workbooks";
+      renderLiveFeedPreview();
+    }
+
+    function publishStagedLiveFeed() {
+      if (!stagedLiveFeed) return;
+      const mode = document.getElementById("liveFeedCommitMode").value;
+      const fallbackCat = document.getElementById("liveFeedTargetCat").value;
+      let committedRows = 0;
+
+      Object.entries(stagedLiveFeed.sheets).forEach(([detectedCat, payload]) => {
+        const destCat = mode === "AUTO" ? detectedCat : fallbackCat;
+        if (!MARKET_DATA[destCat]) {
+          MARKET_DATA[destCat] = { columns: payload.columns, rows: [] };
+        }
+
+        if (mode === "APPEND") {
+          MARKET_DATA[destCat].rows = [...payload.rows, ...MARKET_DATA[destCat].rows];
+        } else {
+          MARKET_DATA[destCat].columns = payload.columns;
+          MARKET_DATA[destCat].rows = payload.rows;
+        }
+        committedRows += payload.rows.length;
+      });
+
+      persistMarketData();
+      updateRecordCounts();
+      selectAdminCategory(state.adminCategory);
+      clearStagedLiveFeed();
+      showToast(`Live feed updated (${committedRows} rows pushed to User Console)!`, "success");
+    }
+
+    function downloadSampleCsvTemplate() {
+      const csv = [
+        "Date,State / UT,City,Petrol (₹/L),Diesel (₹/L),CNG (₹/Kg),Auto LPG (₹/L)",
+        "2026-12-09,Telangana,Hyderabad,107.45,95.70,93.10,66.15",
+        "2026-12-09,Maharashtra,Mumbai,111.25,97.88,91.60,65.40"
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "live_fuel_prices_sample.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded sample .CSV template", "info");
+    }
+
+    function exportUpdatedWorkbook() {
+      try {
+        const wb = XLSX.utils.book_new();
+        Object.keys(MARKET_DATA).forEach(catKey => {
+          const sheet = MARKET_DATA[catKey];
+          const ws = XLSX.utils.json_to_sheet(sheet.rows, { header: sheet.columns });
+          XLSX.utils.book_append_sheet(wb, ws, catKey.slice(0, 31));
+        });
+        XLSX.writeFile(wb, "India_Daily_Market_Prices_Updated.xlsx");
+        showToast("Exported updated .xlsx workbook!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Export failed.", "error");
+      }
+    }
+
+    function resetToDefaultDataset() {
+      MARKET_DATA = JSON.parse(JSON.stringify(DEFAULT_MARKET_DATA));
+      SCROLLING_ADS = JSON.parse(JSON.stringify(DEFAULT_ADS));
+      persistMarketData();
+      persistAds();
+      updateRecordCounts();
+      renderScrollingAds();
+      renderAdminAdsList();
+      selectAdminCategory(state.adminCategory);
+      showToast("Restored Dec 9, 2026 default workbook & ads", "info");
+    }
+
+    // --- SCROLLING ADVERTISEMENT DIVISION ADMIN CONTROLS ---
+    function handleAdminAddAd(e) {
+      e.preventDefault();
+      const badge = document.getElementById("newAdBadge").value.trim().toUpperCase();
+      const title = document.getElementById("newAdTitle").value.trim();
+      const sub = document.getElementById("newAdSub").value.trim();
+      if (!badge || !title) return;
+
+      SCROLLING_ADS.unshift({
+        id: `ad_${Date.now()}`,
+        badge,
+        title,
+        sub,
+        accent: "from-emerald-500/20 to-indigo-600/20 border-emerald-400/40 text-emerald-200"
+      });
+      persistAds();
+      renderScrollingAds();
+      renderAdminAdsList();
+      e.target.reset();
+      showToast("Added promo to Scrolling Advertisement Division!", "success");
+    }
+
+    function deleteAdItem(id) {
+      if (SCROLLING_ADS.length <= 1) {
+        showToast("Keep at least one ad active in the strip", "info");
+        return;
+      }
+      SCROLLING_ADS = SCROLLING_ADS.filter(a => a.id !== id);
+      persistAds();
+      renderScrollingAds();
+      renderAdminAdsList();
+      showToast("Removed ad card", "info");
+    }
+
+    // =========================================================================
+    // 8. SLOW AUTO-SCROLL ENGINE & SCROLL PROGRESS
+    // =========================================================================
+    function toggleSlowScroll() {
+      state.slowScrollEnabled = !state.slowScrollEnabled;
+      state.slowScrollPausedByUser = false;
+      state.scrollAccumulator = 0;
+
+      const btn = document.getElementById("slowScrollToggleBtn");
+      const dot = document.getElementById("slowScrollDot");
+      const label = document.getElementById("slowScrollLabel");
+      const controls = document.getElementById("slowScrollControlsBar");
+      const statusText = document.getElementById("slowScrollStatusText");
+
+      if (state.slowScrollEnabled) {
+        btn.className = "px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border border-indigo-500 bg-indigo-600 text-white transition shrink-0 shadow-xs";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-300 animate-pulse-dot";
+        label.textContent = "Stop";
+        controls.classList.remove("hidden");
+        statusText.textContent = "Auto-scrolling (touch to pause)";
+        startSlowScrollLoop();
+        showToast("Slow auto-scroll enabled", "info");
+      } else {
+        stopSlowScrollLoop();
+        btn.className = "px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 transition shrink-0 shadow-2xs";
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        label.textContent = "Slow Scroll";
+        controls.classList.add("hidden");
+      }
+    }
+
+    function setScrollSpeed(speed) {
+      state.scrollSpeed = speed;
+      document.querySelectorAll(".speed-btn").forEach(btn => {
+        const val = parseFloat(btn.getAttribute("data-speed"));
+        if (val === speed) {
+          btn.className = "speed-btn px-2 py-0.5 rounded bg-indigo-600 text-white";
+        } else {
+          btn.className = "speed-btn px-2 py-0.5 rounded text-slate-600";
+        }
+      });
+    }
+
+    function startSlowScrollLoop() {
+      stopSlowScrollLoop();
+      const viewport = document.getElementById("userScrollViewport");
+      const statusText = document.getElementById("slowScrollStatusText");
+
+      const step = () => {
+        if (!state.slowScrollEnabled || state.portal !== "USER") return;
+
+        if (!state.slowScrollPausedByUser && viewport) {
+          const maxScroll = viewport.scrollHeight - viewport.clientHeight;
+          if (maxScroll > 0) {
+            state.scrollAccumulator += state.scrollSpeed;
+            if (state.scrollAccumulator >= 1) {
+              const delta = Math.floor(state.scrollAccumulator);
+              state.scrollAccumulator -= delta;
+
+              if (viewport.scrollTop + delta >= maxScroll - 1) {
+                viewport.scrollTop = 0;
+                statusText.textContent = "Looped to top • Continuing...";
+              } else {
+                viewport.scrollTop += delta;
+                statusText.textContent = "Auto-scrolling (touch to pause)";
+              }
+            }
+          }
+        }
+        state.rafId = requestAnimationFrame(step);
+      };
+
+      state.rafId = requestAnimationFrame(step);
+    }
+
+    function stopSlowScrollLoop() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    }
+
+    function setupScrollInteractions() {
+      const viewport = document.getElementById("userScrollViewport");
+      const progressBar = document.getElementById("scrollProgressBar");
+      const statusText = document.getElementById("slowScrollStatusText");
+
+      if (!viewport) return;
+
+      viewport.addEventListener("scroll", () => {
+        const maxScroll = viewport.scrollHeight - viewport.clientHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (viewport.scrollTop / maxScroll) * 100)) : 0;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }, { passive: true });
+
+      const pauseTemporarily = () => {
+        if (state.slowScrollEnabled && !state.slowScrollPausedByUser) {
+          state.slowScrollPausedByUser = true;
+          if (statusText) statusText.textContent = "Paused while touching/wheeling";
+        }
+      };
+
+      const resumeAfterDelay = () => {
+        if (!state.slowScrollEnabled) return;
+        clearTimeout(viewport._resumeTimer);
+        viewport._resumeTimer = setTimeout(() => {
+          if (state.slowScrollEnabled) {
+            state.slowScrollPausedByUser = false;
+            state.scrollAccumulator = 0;
+            if (statusText) statusText.textContent = "Auto-scrolling (touch to pause)";
+          }
+        }, 1200);
+      };
+
+      viewport.addEventListener("touchstart", pauseTemporarily, { passive: true });
+      viewport.addEventListener("touchend", resumeAfterDelay, { passive: true });
+      viewport.addEventListener("wheel", () => {
+        pauseTemporarily();
+        resumeAfterDelay();
+      }, { passive: true });
+    }
+
+    function renderAdminAdsList() {
+      const list = document.getElementById("adminAdsList");
+      if (!list) return;
+      list.innerHTML = SCROLLING_ADS.map(ad => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[9px] font-extrabold uppercase text-indigo-600">${escapeHtml(ad.badge)}</div>
+            <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(ad.title)}</div>
+            <div class="text-[10px] text-slate-500 truncate">${escapeHtml(ad.sub)}</div>
+          </div>
+          <button onclick="deleteAdItem('${escapeQuotes(ad.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold shrink-0">
+            Remove
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // Broadcast Ticker Controls
+    function loadBroadcastSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_BROADCAST) || "null");
+        if (saved) {
+          document.getElementById("datasetDateBadge").textContent = saved.dateLabel;
+          document.getElementById("adminDateLabelInput").value = saved.dateLabel;
+          document.getElementById("adminTickerInput").value = saved.ticker;
+          updateTickerDom(saved.ticker);
+        }
+      } catch (e) {}
+    }
+
+    function saveBroadcastSettings() {
+      const dateLabel = document.getElementById("adminDateLabelInput").value.trim() || "Wed, Dec 9, 2026";
+      const ticker = document.getElementById("adminTickerInput").value.trim();
+      localStorage.setItem(STORAGE_KEY_BROADCAST, JSON.stringify({ dateLabel, ticker }));
+      document.getElementById("datasetDateBadge").textContent = dateLabel;
+      updateTickerDom(ticker);
+      showToast("Live broadcast updated on User Console!", "success");
+    }
+
+    function updateTickerDom(text) {
+      const el = document.getElementById("broadcastTickerText");
+      const safe = escapeHtml(text);
+      el.innerHTML = `<span>${safe} &nbsp;&nbsp;&bull;&nbsp;&nbsp;</span><span>${safe} &nbsp;&nbsp;&bull;&nbsp;&nbsp;</span>`;
+    }
+
+    // =========================================================================
+    // 10. HELPERS & TOASTS
+    // =========================================================================
+    function formatIndianNumber(num) {
+      if (isNaN(num)) return String(num);
+      return num.toLocaleString("en-IN", {
+        minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function highlightText(text) {
+      const safeText = escapeHtml(String(text ?? ""));
+      if (!state.searchQuery) return safeText;
+      const escapedQuery = state.searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`(${escapedQuery})`, "gi");
+      return safeText.replace(regex, `<mark class="bg-amber-200 text-slate-900 rounded px-0.5 font-bold">$1</mark>`);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeQuotes(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors =
+        type === "success"
+          ? "bg-emerald-900 text-white border-emerald-700"
+          : type === "error"
+          ? "bg-rose-900 text-white border-rose-700"
+          : "bg-slate-900 text-white border-slate-700";
+
+      toast.className = `pointer-events-auto px-3.5 py-2 rounded-xl border text-[11px] font-bold shadow-lg transition-all duration-300 ${colors}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+  </script>
+</body>
+</html>

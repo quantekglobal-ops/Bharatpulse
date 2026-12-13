@@ -1,0 +1,21 @@
+import { findRateCategory } from '@/constants/rateCategories'
+import { landingPath, routes } from '@/constants/routes'
+import { categories } from './categories'
+
+const livePath = (categoryId: string) =>
+  categories.some(({ slug }) => slug === categoryId) ? routes.searchCategory(categoryId) : undefined
+
+const pricePath = (categoryId: string) => {
+  const category = findRateCategory(categoryId)
+  return category && landingPath(category)
+}
+
+/** Categories that are a page of their own, without prices or records. */
+const toolPaths: Partial<Record<string, string>> = { calculator: routes.calculator }
+
+/** A category's own page, its price screen, or its live data if it has neither. */
+export const categoryPath = (categoryId: string) =>
+  toolPaths[categoryId] ?? pricePath(categoryId) ?? livePath(categoryId)
+
+/** Ads open live data first. */
+export const adPath = (categoryId: string) => livePath(categoryId) ?? pricePath(categoryId)

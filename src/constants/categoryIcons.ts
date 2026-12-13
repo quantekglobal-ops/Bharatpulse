@@ -1,0 +1,80 @@
+import type { SvgIconComponent } from '@mui/icons-material'
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance'
+import AgricultureIcon from '@mui/icons-material/Agriculture'
+import BoltIcon from '@mui/icons-material/Bolt'
+import CalculateIcon from '@mui/icons-material/Calculate'
+import CategoryIcon from '@mui/icons-material/Category'
+import CelebrationIcon from '@mui/icons-material/Celebration'
+import CheckroomIcon from '@mui/icons-material/Checkroom'
+import ConstructionIcon from '@mui/icons-material/Construction'
+import DevicesIcon from '@mui/icons-material/Devices'
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus'
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar'
+import FlightIcon from '@mui/icons-material/Flight'
+import GrassIcon from '@mui/icons-material/Grass'
+import HomeWorkIcon from '@mui/icons-material/HomeWork'
+import KebabDiningIcon from '@mui/icons-material/KebabDining'
+import LeaderboardIcon from '@mui/icons-material/Leaderboard'
+import LocalGasStationIcon from '@mui/icons-material/LocalGasStation'
+import LocalPharmacyIcon from '@mui/icons-material/LocalPharmacy'
+import LocationCityIcon from '@mui/icons-material/LocationCity'
+import MovieIcon from '@mui/icons-material/Movie'
+import NewspaperIcon from '@mui/icons-material/Newspaper'
+import PropaneTankIcon from '@mui/icons-material/PropaneTank'
+import RestaurantIcon from '@mui/icons-material/Restaurant'
+import SchoolIcon from '@mui/icons-material/School'
+import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket'
+import SportsCricketIcon from '@mui/icons-material/SportsCricket'
+import AssuredWorkloadIcon from '@mui/icons-material/AssuredWorkload'
+import TrendingUpIcon from '@mui/icons-material/TrendingUp'
+import TwoWheelerIcon from '@mui/icons-material/TwoWheeler'
+import WaterDropIcon from '@mui/icons-material/WaterDrop'
+import WbCloudyIcon from '@mui/icons-material/WbCloudy'
+import WbSunnyIcon from '@mui/icons-material/WbSunny'
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium'
+import { tones } from '@/theme/tones'
+import type { ToneName } from '@/theme/tones'
+
+/** Icons the app data can name. Add an import and an entry to offer another one. */
+const categoryIcons: Record<string, SvgIconComponent> = {
+  AccountBalance: AccountBalanceIcon,
+  Agriculture: AgricultureIcon,
+  AssuredWorkload: AssuredWorkloadIcon,
+  Bolt: BoltIcon,
+  Calculate: CalculateIcon,
+  Celebration: CelebrationIcon,
+  Checkroom: CheckroomIcon,
+  Construction: ConstructionIcon,
+  Devices: DevicesIcon,
+  DirectionsBus: DirectionsBusIcon,
+  DirectionsCar: DirectionsCarIcon,
+  Flight: FlightIcon,
+  Grass: GrassIcon,
+  HomeWork: HomeWorkIcon,
+  KebabDining: KebabDiningIcon,
+  Leaderboard: LeaderboardIcon,
+  LocalGasStation: LocalGasStationIcon,
+  LocalPharmacy: LocalPharmacyIcon,
+  LocationCity: LocationCityIcon,
+  Movie: MovieIcon,
+  Newspaper: NewspaperIcon,
+  PropaneTank: PropaneTankIcon,
+  Restaurant: RestaurantIcon,
+  School: SchoolIcon,
+  ShoppingBasket: ShoppingBasketIcon,
+  SportsCricket: SportsCricketIcon,
+  TrendingUp: TrendingUpIcon,
+  TwoWheeler: TwoWheelerIcon,
+  WaterDrop: WaterDropIcon,
+  WbCloudy: WbCloudyIcon,
+  WbSunny: WbSunnyIcon,
+  WorkspacePremium: WorkspacePremiumIcon,
+}
+
+const isTone = (name: string): name is ToneName => Object.hasOwn(tones, name)
+
+/** Icon and colour named in the app data, with fallbacks for unknown names. */
+export const categoryLook = ({ icon, color }: { icon: string; color: string }) => ({
+  Icon: Object.hasOwn(categoryIcons, icon) ? categoryIcons[icon] : CategoryIcon,
+  tone: isTone(color) ? color : ('blue' as const),
+})

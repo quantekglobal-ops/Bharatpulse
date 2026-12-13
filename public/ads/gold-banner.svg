@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Daily gold and silver rates">
+  <!-- Sample house ad. Keep the text inside x 330 to 870 and y 40 to 160: phones and wide screens crop the rest. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#062B63"/>
+      <stop offset="0.6" stop-color="#0A3F8C"/>
+      <stop offset="1" stop-color="#0A4FB5"/>
+    </linearGradient>
+    <radialGradient id="coin" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FDE68A"/>
+      <stop offset="0.6" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#B45309"/>
+    </radialGradient>
+    <radialGradient id="silver" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#CBD5E1"/>
+      <stop offset="1" stop-color="#64748B"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="200" fill="url(#bg)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="80" cy="40" r="70"/>
+    <circle cx="1130" cy="170" r="90"/>
+  </g>
+  <!-- Coins at the edges, seen on wide screens. -->
+  <circle cx="170" cy="120" r="46" fill="url(#coin)"/>
+  <circle cx="220" cy="80" r="34" fill="url(#silver)"/>
+  <circle cx="1000" cy="70" r="40" fill="url(#coin)"/>
+  <circle cx="1050" cy="125" r="28" fill="url(#silver)"/>
+  <!-- Main coin -->
+  <circle cx="382" cy="98" r="36" fill="url(#coin)"/>
+  <circle cx="382" cy="98" r="28" fill="none" stroke="#FFF4DC" stroke-width="3" opacity="0.8"/>
+  <text x="382" y="109" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="30" font-weight="700" fill="#062B63">₹</text>
+  <text x="432" y="80" font-family="Roboto, Arial, sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">Daily Gold &amp; Silver Rates</text>
+  <text x="432" y="107" font-family="Roboto, Arial, sans-serif" font-size="20" fill="#E8F0FE">24K, 22K, 18K &amp; silver prices for your city</text>
+  <rect x="432" y="118" width="190" height="34" rx="17" fill="#F59E0B"/>
+  <text x="527" y="141" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="18" font-weight="700" fill="#062B63">View today's rates ›</text>
+</svg>
