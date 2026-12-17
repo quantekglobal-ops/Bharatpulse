@@ -71,6 +71,41 @@ These are for a development database only. Change them, or create your own admin
 `python -m app.cli create-admin --name "Your Name" --email you@example.com --mobile 9848012345`, before the database
 is used for anything real.
 
+## Installed Python packages
+
+Python 3.13.14, virtual environment `myenv` (`myenv\Scripts\python.exe -m pip list`, 17 December 2026).
+
+Packages listed in `requirements.txt`:
+
+| Package | Version | Used for |
+|---|---|---|
+| fastapi | 0.168.1 | The web framework |
+| uvicorn | 0.58.0 | The server that runs the API |
+| SQLAlchemy | 2.1.10 | Database models and queries |
+| PyMySQL | 1.2.4 | MySQL/MariaDB driver |
+| pydantic-settings | 2.16.4 | Settings from `.env` |
+| email-validator | 2.4.0 | Checks email addresses |
+| passlib | 1.9.6 | Password hashing |
+| bcrypt | 5.1.0 | The hashing algorithm passlib uses |
+| PyJWT | 2.15.1 | Sign-in tokens (JWT) |
+
+Installed with them:
+
+| Package | Version | Package | Version |
+|---|---|---|---|
+| annotated-doc | 0.0.7 | pydantic | 2.14.4 |
+| annotated-types | 0.8.0 | pydantic_core | 2.50.5 |
+| anyio | 4.16.0 | python-dotenv | 1.2.4 |
+| click | 8.5.1 | python-multipart | 0.0.35 |
+| dnspython | 2.9.2 | starlette | 1.10.0 |
+| h11 | 0.16.0 | typing_extensions | 4.16.0 |
+| idna | 3.22 | typing-inspection | 0.4.5 |
+| opentelemetry-api | 1.46.1 | pip | 26.1.2 |
+
+Not installed in `myenv` yet, although `requirements.txt` lists them: **httpx** and **pytest** (needed for the
+tests), and the `uvicorn[standard]` extras (httptools, watchfiles, websockets and others). Run
+`pip install -r requirements.txt` with `myenv` active to add them.
+
 ## Security
 
 - Every endpoint except `POST /api/v1/auth/login` needs `Authorization: Bearer <token>`.
