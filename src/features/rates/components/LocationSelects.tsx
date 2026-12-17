@@ -3,6 +3,7 @@ import Grid from '@mui/material/Grid'
 import { AppSelect } from '@/components/common/AppSelect'
 import { states } from '@/constants/locations'
 import type { City, State } from '@/interfaces/rates'
+import { locationSelectsStyles as styles } from '@/theme/styles'
 
 const ALL_CITIES = 'all'
 
@@ -23,9 +24,7 @@ export function LocationSelects({ state, city, onChange }: LocationSelectsProps)
           hideLabel
           size="small"
           value={state.id}
-          startAdornment={
-            <LocationOnIcon aria-hidden color="primary" sx={{ mr: 0.5, display: { xs: 'none', sm: 'block' } }} />
-          }
+          startAdornment={<LocationOnIcon aria-hidden color="primary" sx={styles.icon} />}
           options={states.map(({ id, name }) => ({ value: id, label: name }))}
           onChange={(stateId) => onChange({ stateId })}
         />

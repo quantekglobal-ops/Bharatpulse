@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import type { ReactNode } from 'react'
+import { emptyStateStyles as styles } from '@/theme/styles'
 import { AppTypography } from './AppTypography'
 
 interface EmptyStateProps {
@@ -11,14 +12,14 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, message, action }: EmptyStateProps) {
   return (
-    <Stack spacing={0.5} sx={{ alignItems: 'center', px: 3, py: 5, textAlign: 'center' }}>
+    <Stack spacing={0.5} sx={styles.root}>
       <AppTypography variant="h6" component="p">
         {title}
       </AppTypography>
-      <AppTypography variant="body2" color="text.secondary" sx={{ maxWidth: 384 }}>
+      <AppTypography variant="body2" color="text.secondary" sx={styles.message}>
         {message}
       </AppTypography>
-      {action && <Box sx={{ pt: 1.5 }}>{action}</Box>}
+      {action && <Box sx={styles.action}>{action}</Box>}
     </Stack>
   )
 }

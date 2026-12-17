@@ -1,4 +1,4 @@
-# Bharat Pulse, served from /dailyrates/ (see PRODUCTION_BASE in vite.config.ts).
+# infonow, served from /dailyrates/ (see PRODUCTION_BASE in vite.config.ts).
 DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>

@@ -1,6 +1,7 @@
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import type { SvgIconComponent } from '@mui/icons-material'
+import { appTabsStyles as styles } from '@/theme/styles'
 
 export interface AppTabOption {
   value: string
@@ -15,10 +16,12 @@ interface AppTabsProps {
   options: AppTabOption[]
   onChange: (value: string) => void
   iconPosition?: 'start' | 'top'
+  /** Tighter buttons, for a row of short names such as a category's items. */
+  dense?: boolean
 }
 
 /** Scrollable pill-shaped tabs. */
-export function AppTabs({ label, value, options, onChange, iconPosition = 'start' }: AppTabsProps) {
+export function AppTabs({ label, value, options, onChange, iconPosition = 'start', dense = false }: AppTabsProps) {
   return (
     <Tabs
       aria-label={label}
@@ -26,7 +29,7 @@ export function AppTabs({ label, value, options, onChange, iconPosition = 'start
       onChange={(_, next: string) => onChange(next)}
       variant="scrollable"
       scrollButtons="auto"
-      slotProps={{ indicator: { sx: { display: 'none' } }, list: { sx: { gap: 1 } } }}
+      slotProps={{ indicator: { sx: styles.indicator }, list: { sx: dense ? styles.denseList : styles.list } }}
     >
       {options.map(({ value: option, label: text, Icon }) => (
         <Tab
@@ -35,22 +38,7 @@ export function AppTabs({ label, value, options, onChange, iconPosition = 'start
           label={text}
           icon={Icon && <Icon aria-hidden />}
           iconPosition={iconPosition}
-          sx={{
-            minHeight: iconPosition === 'top' ? 68 : 48,
-            minWidth: 84,
-            px: 2,
-            border: 1,
-            borderColor: 'divider',
-            borderRadius: 1,
-            bgcolor: 'background.paper',
-            color: 'text.primary',
-            '&.Mui-selected': {
-              bgcolor: 'primary.main',
-              borderColor: 'primary.main',
-              color: 'primary.contrastText',
-            },
-            '&.Mui-focusVisible': { boxShadow: 'inset 0 0 0 3px', color: 'secondary.main' },
-          }}
+          sx={[styles.tab(iconPosition === 'top'), dense && styles.denseTab]}
         />
       ))}
     </Tabs>

@@ -1,7 +1,9 @@
 import Avatar from '@mui/material/Avatar'
 import type { AvatarProps } from '@mui/material/Avatar'
 import type { SvgIconComponent } from '@mui/icons-material'
+import { appAvatarStyles as styles } from '@/theme/styles'
 import type { ToneName } from '@/theme/tones'
+import { sizes } from '@/theme/tokens'
 
 export interface AppAvatarProps extends AvatarProps {
   Icon: SvgIconComponent
@@ -13,26 +15,10 @@ export interface AppAvatarProps extends AvatarProps {
 }
 
 /** A rounded tile with a category icon in its accent colour. */
-export function AppAvatar({ Icon, tone, size = 44, look = 'soft', sx, ...props }: AppAvatarProps) {
+export function AppAvatar({ Icon, tone, size = sizes.avatar.md, look = 'soft', sx, ...props }: AppAvatarProps) {
   return (
-    <Avatar
-      variant="rounded"
-      sx={[
-        (theme) => {
-          const { main, soft } = theme.palette.tones[tone]
-          return {
-            width: size,
-            height: size,
-            borderRadius: 1,
-            color: look === 'solid' ? 'common.white' : main,
-            bgcolor: look === 'solid' ? main : soft,
-          }
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-      {...props}
-    >
-      <Icon aria-hidden sx={{ fontSize: size * 0.62 }} />
+    <Avatar variant="rounded" sx={[styles.root(tone, size, look), ...(Array.isArray(sx) ? sx : [sx])]} {...props}>
+      <Icon aria-hidden sx={styles.icon(size)} />
     </Avatar>
   )
 }

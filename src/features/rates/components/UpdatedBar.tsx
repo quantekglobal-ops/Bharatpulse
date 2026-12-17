@@ -5,6 +5,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { AppIconButton } from '@/components/common/AppIconButton'
 import { AppTypography } from '@/components/common/AppTypography'
 import { useNotify } from '@/hooks/useNotify'
+import { updatedBarStyles as styles } from '@/theme/styles'
 import { formatDate, formatTime } from '@/utils/date'
 
 interface UpdatedBarProps {
@@ -23,13 +24,9 @@ export function UpdatedBar({ updatedAt, query }: UpdatedBarProps) {
   }
 
   return (
-    <Stack
-      direction="row"
-      spacing={1}
-      sx={{ alignItems: 'center', pl: 1.5, pr: 0.5, py: 0.5, borderRadius: 1, bgcolor: 'primary.light' }}
-    >
+    <Stack direction="row" spacing={1} sx={styles.root}>
       <InfoIcon aria-hidden color="primary" fontSize="small" />
-      <AppTypography variant="caption" sx={{ flex: 1 }}>
+      <AppTypography variant="caption" sx={styles.text}>
         {`Last updated: ${formatDate(updatedAt)} · ${formatTime(updatedAt)}`}
       </AppTypography>
       <AppIconButton

@@ -7,17 +7,25 @@ export const routes = {
   trends: '/trends',
   search: '/search',
   favourites: '/favourites',
-  calculator: '/calculator',
+  emiCalculator: '/emi-calculator',
+  gstCalculator: '/gst-calculator',
+  settings: '/settings',
+  disclaimer: '/disclaimer',
+  privacyPolicy: '/privacy-policy',
+  contact: '/contact-us',
   statesFor: (category: string) => `/states?category=${category}`,
-  stateRates: (stateId: string, category: string) => `/states/${stateId}/${category}`,
+  /** With an item, e.g. /states/telangana/fuel-prices/diesel; without, the category's first item. */
+  stateRates: (stateId: string, category: string, item?: string) =>
+    item ? `/states/${stateId}/${category}/${item}` : `/states/${stateId}/${category}`,
   cityRates: (cityId: string, category: string) => `/cities/${cityId}/${category}`,
   searchCategory: (category: string) => `/search/${category}`,
   trend: (category: string) => `/trends/${category}`,
 }
 
 
-export const landingPath = ({ slug, landing }: RateCategory) =>
-  landing === 'states' ? routes.statesFor(slug) : routes.trend(slug)
+/** Where a price category opens: its prices in the user's state, or its trend. */
+export const landingPath = ({ slug, landing }: RateCategory, stateId: string) =>
+  landing === 'states' ? routes.stateRates(stateId, slug) : routes.trend(slug)
 
 /** A category's prices in a city, or in a whole state if no city is given. */
 export const categoryDetailPath = (

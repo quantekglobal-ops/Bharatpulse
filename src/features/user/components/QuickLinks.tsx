@@ -3,6 +3,7 @@ import { AppChip } from '@/components/common/AppChip'
 import { routes } from '@/constants/routes'
 import { categories } from '@/features/user/categories'
 import { getAppData } from '@/services/appDataService'
+import { quickLinksStyles as styles } from '@/theme/styles'
 
 const popular = getAppData()
   .categories.filter(({ isPopular }) => isPopular)
@@ -15,7 +16,7 @@ export function QuickLinks() {
       aria-label="Popular categories"
       direction="row"
       spacing={1}
-      sx={{ overflowX: 'auto', pb: 0.5 }}
+      sx={styles.root}
     >
       {categories
         .filter(({ slug }) => popular.includes(slug))

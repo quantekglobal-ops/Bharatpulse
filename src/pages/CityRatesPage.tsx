@@ -15,6 +15,7 @@ import { SubCategoryTabs } from '@/features/rates/components/SubCategoryTabs'
 import { UpdatedBar } from '@/features/rates/components/UpdatedBar'
 import { useQuotes } from '@/features/rates/hooks/useRates'
 import { pricedItems } from '@/features/rates/pricedItems'
+import { AdSlot } from '@/features/user/components/AdSlot'
 import { useAppSelector } from '@/hooks/useStore'
 import type { City, RateCategory, State } from '@/interfaces/rates'
 import NotFoundPage from './NotFoundPage'
@@ -47,6 +48,7 @@ function CityRates({ state, city, category }: CityRatesProps) {
         backTo={routes.stateRates(state.id, category.slug)}
       />
       <PageContainer>
+        <AdSlot position="city-prices-banner" />
         {hasTabs && (
           <SubCategoryTabs
             names={groups}

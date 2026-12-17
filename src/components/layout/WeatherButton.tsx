@@ -9,6 +9,7 @@ import { AppTypography } from '@/components/common/AppTypography'
 import { useCurrentPlace } from '@/features/rates/hooks/useCurrentPlace'
 import { describeWeather } from '@/features/weather/weatherCodes'
 import { useCurrentWeather } from '@/features/weather/useCurrentWeather'
+import { weatherButtonStyles as styles } from '@/theme/styles'
 import { formatTime } from '@/utils/date'
 
 const degrees = (value: number) => `${Math.round(value)}°C`
@@ -29,11 +30,11 @@ export function WeatherButton() {
         aria-label={data ? `${title}: ${degrees(data.temperature)}, ${describeWeather(data.code)}` : title}
         onClick={() => setOpen(true)}
         // Phones show the temperature under the cloud.
-        sx={{ flexDirection: { xs: 'column', sm: 'row' }, lineHeight: { xs: 1.1, sm: 'inherit' }, gap: { xs: 0, sm: 0.5 }, px: { xs: 0.25, sm: 1 }, minWidth: 32 }}
+        sx={styles.button}
       >
         <CloudIcon aria-hidden fontSize="small" />
         {data && (
-          <Box component="span" sx={{ typography: { xs: 'caption', sm: 'button' }, lineHeight: { xs: 1.1 } }}>
+          <Box component="span" sx={styles.temperature}>
             {`${Math.round(data.temperature)}°`}
           </Box>
         )}
@@ -45,7 +46,7 @@ export function WeatherButton() {
               {degrees(data.temperature)}
             </AppTypography>
             <AppTypography variant="subtitle1">{describeWeather(data.code)}</AppTypography>
-            <Grid container component="dl" spacing={1} sx={{ my: 2 }}>
+            <Grid container component="dl" spacing={1} sx={styles.details}>
               {[
                 ['Feels like', degrees(data.feelsLike)],
                 ['High / Low', `${degrees(data.high)} / ${degrees(data.low)}`],

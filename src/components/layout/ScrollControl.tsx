@@ -7,17 +7,17 @@ import { useLocation } from 'react-router-dom'
 import { AppButton } from '@/components/common/AppButton'
 import { AppIconButton } from '@/components/common/AppIconButton'
 import { AppTypography } from '@/components/common/AppTypography'
-import { SITE_HEADER_HEIGHT } from '@/constants/layout'
 import { SCROLL_CONTROL, useSlowScroll } from '@/hooks/useSlowScroll'
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore'
 import { setAutoScroll } from '@/store/preferencesSlice'
+import { scrollControlStyles as styles } from '@/theme/styles'
 
 const SPEEDS = [0.5, 1, 2]
 
 interface ScrollControlProps {
   /**
-   * Part of a bar, such as the page title strip, instead of floating under the header.
-   * It still floats under the header once the bar has scrolled out of view, so Pause stays in reach.
+   * Keeps a gap of the control's size in a bar, such as the page title strip, so nothing in the bar runs under it.
+   * The control itself is always fixed under the header, at the top right, and stays there while the page scrolls.
    */
   inline?: boolean
 }
@@ -27,27 +27,23 @@ interface Size {
   height: number
 }
 
-/** Size of the inline spot while the control floats away from it, or null while it sits there. */
-function useDockedSize(inline: boolean) {
-  const spotRef = useRef<HTMLDivElement>(null)
+/** The control's size, for the gap that keeps its place in a bar. Changes when the speed button shows or hides. */
+function useControlSize(inline: boolean) {
+  const controlRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<Size | null>(null)
 
   useEffect(() => {
-    const spot = spotRef.current
-    if (!inline || !spot) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const above = !entry.isIntersecting && entry.boundingClientRect.top < SITE_HEADER_HEIGHT
-        const { width, height } = entry.boundingClientRect
-        setSize(above ? { width, height } : null)
-      },
-      { rootMargin: `-${SITE_HEADER_HEIGHT}px 0px 0px 0px` },
-    )
-    observer.observe(spot)
+    const control = controlRef.current
+    if (!inline || !control) return
+    const observer = new ResizeObserver(() => {
+      const { width, height } = control.getBoundingClientRect()
+      setSize({ width, height })
+    })
+    observer.observe(control)
     return () => observer.disconnect()
   }, [inline])
 
-  return { spotRef, size }
+  return { controlRef, size }
 }
 
 /** Button on every screen that stops and starts the slow scrolling of the page. */
@@ -58,45 +54,27 @@ export function ScrollControl({ inline = false }: ScrollControlProps) {
   const [speed, setSpeed] = useState(1)
   useSlowScroll({ enabled, speed, page: pathname })
 
-  const { spotRef, size } = useDockedSize(inline)
-  const floating = !inline || size !== null
+  const { controlRef, size } = useControlSize(inline)
 
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]
 
   return (
-    // Keeps the inline spot's size while the control floats, so the bar does not shift.
-    <Box ref={spotRef} sx={{ flexShrink: 0, ...size }}>
+    // In a bar: an empty gap of the control's size, so nothing in the bar runs under it.
+    <Box sx={styles.spot(inline ? size : null)}>
       <Paper
         role="group"
         aria-label="Page scrolling"
-        elevation={floating ? 6 : 0}
-        variant={floating ? 'elevation' : 'outlined'}
+        ref={controlRef}
+        elevation={6}
         {...{ [SCROLL_CONTROL]: '' }}
-        sx={{
-          ...(floating && { position: 'fixed', right: { xs: 12, md: 24 }, top: SITE_HEADER_HEIGHT + 8, zIndex: 'appBar' }),
-          display: 'flex',
-          alignItems: 'center',
-          flexShrink: 0,
-          borderRadius: 6,
-          overflow: 'hidden',
-          // Gold, like the button.
-          bgcolor: 'secondary.light',
-          borderColor: 'secondary.main',
-        }}
+        sx={styles.root}
       >
         {/* A small gold icon; its name and tooltip say what it does. */}
         <AppIconButton
           label={enabled ? 'Pause scrolling' : 'Scroll the page slowly'}
           size="small"
           onClick={() => dispatch(setAutoScroll(!enabled))}
-          sx={{
-            minWidth: 32,
-            minHeight: 32,
-            p: 0.5,
-            color: 'secondary.contrastText',
-            bgcolor: 'secondary.main',
-            '&:hover': { bgcolor: 'secondary.dark', color: 'common.white' },
-          }}
+          sx={styles.toggle}
         >
           {enabled ? <PauseIcon fontSize="small" /> : <PlayArrowIcon fontSize="small" />}
         </AppIconButton>
@@ -105,7 +83,7 @@ export function ScrollControl({ inline = false }: ScrollControlProps) {
           variant="caption"
           component="span"
           aria-hidden
-          sx={{ px: 0.75, color: 'secondary.contrastText', fontWeight: 'fontWeightMedium', lineHeight: 1 }}
+          sx={styles.label}
         >
           Scroll
         </AppTypography>
@@ -116,7 +94,7 @@ export function ScrollControl({ inline = false }: ScrollControlProps) {
             aria-label={`Scroll speed: ${speed}x`}
             onClick={() => setSpeed(nextSpeed)}
             size="small"
-            sx={{ borderRadius: 0, minWidth: 36, minHeight: 32, px: 1, py: 0, color: 'secondary.dark' }}
+            sx={styles.speed}
           >
             {`${speed}x`}
           </AppButton>

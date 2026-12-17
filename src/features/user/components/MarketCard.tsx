@@ -1,4 +1,5 @@
 import Grid from '@mui/material/Grid'
+import { marketCardStyles as styles } from '@/theme/styles'
 import type { Column, RecordRow } from '@/types/category'
 import { MetricTile } from './MetricTile'
 import { RecordHeading } from './RecordHeading'
@@ -27,7 +28,7 @@ export function MarketCard<Row extends RecordRow>({
   return (
     <RecordShell>
       <RecordHeading id={row.id} eyebrow={eyebrow} title={title} />
-      <Grid container component="dl" spacing={0.75} sx={{ m: 0 }}>
+      <Grid container component="dl" spacing={0.75} sx={styles.metrics}>
         {metrics.map((column) => (
           <Grid key={column.key} size={6}>
             <MetricTile column={column as Column} row={row} />

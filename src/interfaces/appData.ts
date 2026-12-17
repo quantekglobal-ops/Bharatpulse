@@ -4,9 +4,8 @@ export interface AppData {
   subCategories: SubCategoryData[]
   states: StateData[]
   cities: CityData[]
-  sponsoredAds: SponsoredAd[]
-  /** Banners under the date on the Home page, sliding one at a time. Leave out or empty for none. */
-  imageAds?: ImageAd[]
+  /** Image and sponsored ads, each shown in the positions it names. List order is display order. */
+  ads: Ad[]
 }
 
 export interface CategoryData {
@@ -68,23 +67,36 @@ export interface CityData {
   longitude?: number
 }
 
-export interface SponsoredAd {
+interface AdBase {
   id: string
+  /** Keys of adPositions: where the ad appears. Positions of the other kind of ad are skipped. */
+  positions: string[]
+  /** Category the ad opens. */
+  categoryId?: string
+  /** Or a web page, opened in a new tab. Used when there is no categoryId. */
+  url?: string
+  /** First and last day to show it, as YYYY-MM-DD. Leave out to show it from now on, or until removed. */
+  startDate?: string
+  endDate?: string
+}
+
+/** Text card in the Partner Offers & Alerts strip. */
+export interface SponsoredAd extends AdBase {
+  type: 'sponsored'
   badge: string
   title: string
   subtitle: string
-  /** Category opened by the ad. */
-  categoryId: string
 }
 
-export interface ImageAd {
-  id: string
-  /** A file in public/, such as ads/gold-banner.svg, or a full https address. */
+/** Banner picture. */
+export interface ImageAd extends AdBase {
+  type: 'image'
+  /** A file in public/, such as ads/gold-banner.svg, or a full https address of an uploaded image. */
   image: string
   /** Simpler image for phones, in the same form as `image`. Optional. */
   mobileImage?: string
   /** What the image says, for screen readers. */
   alt: string
-  /** Category opened by the ad. */
-  categoryId: string
 }
+
+export type Ad = SponsoredAd | ImageAd

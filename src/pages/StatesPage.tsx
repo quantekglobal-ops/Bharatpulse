@@ -21,7 +21,9 @@ import { findRateCategory, localCategories } from '@/constants/rateCategories'
 import { routes } from '@/constants/routes'
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore'
 import { setLocation } from '@/store/preferencesSlice'
+import { statesPageStyles as styles } from '@/theme/styles'
 import type { ToneName } from '@/theme/tones'
+import { sizes } from '@/theme/tokens'
 
 const stateTones: ToneName[] = ['blue', 'orange', 'green', 'violet', 'teal', 'amber', 'rose', 'indigo']
 
@@ -62,7 +64,7 @@ export default function StatesPage() {
           placeholder="Search state…"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          startAdornment={<SearchIcon aria-hidden color="action" sx={{ mr: 1 }} />}
+          startAdornment={<SearchIcon aria-hidden color="action" sx={styles.searchIcon} />}
         />
         {visible.length === 0 && (
           <EmptyState title="No states found" message="Check the spelling or clear the search." />
@@ -79,10 +81,10 @@ export default function StatesPage() {
                     to={routes.stateRates(state.id, category.slug)}
                     selected={isSelected}
                     onClick={() => dispatch(setLocation({ stateId: state.id }))}
-                    sx={{ gap: 2, minHeight: 64 }}
+                    sx={styles.state}
                   >
-                    <AppAvatar Icon={MapIcon} tone={tone} size={40} />
-                    <AppTypography variant="subtitle1" component="h2" sx={{ flex: 1 }}>
+                    <AppAvatar Icon={MapIcon} tone={tone} size={sizes.avatar.sm} />
+                    <AppTypography variant="subtitle1" component="h2" sx={styles.name}>
                       {state.name}
                     </AppTypography>
                     {isSelected ? (

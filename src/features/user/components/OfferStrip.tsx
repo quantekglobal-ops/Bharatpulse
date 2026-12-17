@@ -5,41 +5,48 @@ import { AppCard } from '@/components/common/AppCard'
 import { AppChip } from '@/components/common/AppChip'
 import { AppMarquee } from '@/components/common/AppMarquee'
 import { AppTypography } from '@/components/common/AppTypography'
-import { getAppData } from '@/services/appDataService'
-import { adPath } from '../categoryPath'
+import { adPositions } from '@/constants/adPositions'
+import type { AdPositionKey } from '@/constants/adPositions'
+import { offerStripStyles as styles } from '@/theme/styles'
+import { useCurrentPlace } from '@/features/rates/hooks/useCurrentPlace'
+import { trackAdClick } from '@/services/adClickService'
+import { adsFor } from '../ads'
 import { OfferCard } from './OfferCard'
 
-/** An ad for a category that no longer exists has nowhere to lead, so it is left out. */
-const ads = getAppData().sponsoredAds.flatMap((ad) => {
-  const to = adPath(ad.categoryId)
-  return to ? [{ ad, to }] : []
-})
+/** Sponsored positions, the only ones this shows. */
+export type SponsoredPosition = {
+  [K in AdPositionKey]: (typeof adPositions)[K]['type'] extends 'sponsored' ? K : never
+}[AdPositionKey]
 
-export function OfferStrip() {
+interface OfferStripProps {
+  position: SponsoredPosition
+}
+
+/** The sponsored ads of one position, scrolling in a strip. Nothing at all when the position has none. */
+export function OfferStrip({ position }: OfferStripProps) {
   const [paused, setPaused] = useState(false)
+  const { state } = useCurrentPlace()
+  const ads = adsFor(position, state.id)
 
   if (ads.length === 0) return null
   return (
-    <AppCard
-      aria-label="Partner Offers & Alerts"
-      sx={{ pb: 2, color: 'primary.contrastText', background: (theme) => theme.palette.gradients.header }}
-    >
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', px: 2, py: 1 }}>
+    <AppCard aria-label="Partner Offers & Alerts" sx={styles.root}>
+      <Stack direction="row" spacing={1} sx={styles.header}>
         <AppChip label="Sponsored" color="secondary" />
-        <AppTypography variant="subtitle2" component="h2" sx={{ flex: '1 1 auto' }}>
+        <AppTypography variant="subtitle2" component="h2" sx={styles.title}>
           Partner Offers &amp; Alerts
         </AppTypography>
         <AppButton
           variant="text"
           color="inherit"
           onClick={() => setPaused(!paused)}
-          sx={{ flexShrink: 1, whiteSpace: 'normal' }}
+          sx={styles.pause}
         >
           {paused ? 'Resume Ads' : 'Pause Ads'}
         </AppButton>
       </Stack>
       <AppMarquee duration={32} paused={paused} copies={3}>
-        {(isCopy) => ads.map(({ ad, to }) => <OfferCard key={ad.id} offer={ad} to={to} isCopy={isCopy} />)}
+        {(isCopy) => ads.map(({ ad, to }) => <OfferCard key={ad.id} offer={ad} to={to} onClick={() => trackAdClick(ad.id, position)} isCopy={isCopy} />)}
       </AppMarquee>
     </AppCard>
   )

@@ -1,6 +1,6 @@
 import { categoryLook } from '@/constants/categoryIcons'
 import { getAppData } from '@/services/appDataService'
-import type { Category, CategoryFilter, CategorySlug, Column, RecordLayout, RecordRow } from '@/types/category'
+import type { Category, CategoryFilter, CategoryPanels, CategorySlug, Column, RecordLayout, RecordRow } from '@/types/category'
 
 /** The part of a Live Data category that needs code: how its records are laid out. */
 type CategoryLayout<Row> = RecordLayout<Row> & {
@@ -8,6 +8,8 @@ type CategoryLayout<Row> = RecordLayout<Row> & {
   columns: Column<Row>[]
   /** How the sub categories filter the records. */
   filter?: { kind: 'row'; key: Extract<keyof Row, string> } | { kind: 'column' }
+  /** Tools shown in place of the records while a filter option is chosen, keyed by its `liveFilter`. */
+  panels?: CategoryPanels
 }
 
 /**

@@ -23,7 +23,7 @@
     {
       "id": "chicken-meat",
       "name": "Chicken & Meat",
-      "icon": "KebabDining",
+      "icon": "Drumstick",
       "color": "rose",
       "showOnHome": true,
       "isPopular": false,
@@ -34,7 +34,7 @@
       "prices": {
         "title": "Chicken & Meat Prices",
         "shortTitle": "Chicken",
-        "icon": "KebabDining",
+        "icon": "Drumstick",
         "color": "orange",
         "scope": "local",
         "landing": "states"
@@ -62,17 +62,17 @@
     },
     {
       "id": "grocery-rice",
-      "name": "Grocery & Rice",
+      "name": "Grocery",
       "icon": "ShoppingBasket",
       "color": "green",
       "showOnHome": true,
       "isPopular": false,
       "liveData": {
-        "title": "Grocery & Rice",
+        "title": "Grocery",
         "subtitle": "Rice averages, Milk & NECC Egg prices"
       },
       "prices": {
-        "title": "Grocery & Rice Prices",
+        "title": "Grocery Prices",
         "shortTitle": "Grocery",
         "icon": "ShoppingBasket",
         "color": "teal",
@@ -140,7 +140,7 @@
     {
       "id": "vehicle-prices",
       "name": "Vehicles",
-      "icon": "TwoWheeler",
+      "icon": "Commute",
       "color": "violet",
       "showOnHome": true,
       "isPopular": false,
@@ -151,7 +151,7 @@
       "prices": {
         "title": "Vehicle Prices",
         "shortTitle": "Vehicles",
-        "icon": "DirectionsCar",
+        "icon": "Commute",
         "color": "rose",
         "scope": "local",
         "landing": "states"
@@ -188,19 +188,6 @@
       "prices": null
     },
     {
-      "id": "top-100-stocks",
-      "name": "Top 100 Stocks",
-      "icon": "Leaderboard",
-      "color": "teal",
-      "showOnHome": true,
-      "isPopular": true,
-      "liveData": {
-        "title": "Top 100 Stocks",
-        "subtitle": "Most Active, Nifty 50 & Nifty Next 50"
-      },
-      "prices": null
-    },
-    {
       "id": "loans-forex",
       "name": "Loans & Forex",
       "icon": "AccountBalance",
@@ -209,7 +196,7 @@
       "isPopular": false,
       "liveData": {
         "title": "Loans & Forex",
-        "subtitle": "Home, Personal & Vehicle Loan rates"
+        "subtitle": "Home, Personal & Vehicle Loan rates by bank, and currency conversion"
       },
       "prices": null
     },
@@ -253,37 +240,46 @@
       "prices": null
     },
     {
-      "id": "central-govt-jobs",
-      "name": "Central Govt Jobs",
+      "id": "govt-jobs",
+      "name": "Central & State Govt Jobs",
       "icon": "AssuredWorkload",
       "color": "orange",
       "showOnHome": true,
       "isPopular": false,
       "liveData": {
-        "title": "Central Govt Jobs",
-        "subtitle": "UPSC & SSC notifications, last dates to apply & exam dates"
+        "title": "Central & State Govt Jobs",
+        "subtitle": "UPSC, SSC & State PSC notifications, last dates to apply & exam dates"
       },
       "prices": null
     },
     {
-      "id": "state-govt-jobs",
-      "name": "State Govt Jobs",
-      "icon": "LocationCity",
+      "id": "govt-schemes",
+      "name": "Central & State Govt Schemes",
+      "icon": "VolunteerActivism",
       "color": "green",
       "showOnHome": true,
       "isPopular": false,
       "liveData": {
-        "title": "State Govt Jobs",
-        "subtitle": "State PSC notifications, last dates to apply & exam dates"
+        "title": "Central & State Govt Schemes",
+        "subtitle": "Benefits, who can apply & where to apply"
       },
       "prices": null
     },
     {
-      "id": "calculator",
-      "name": "Calculator",
-      "caption": "GST & EMI",
+      "id": "emi-calculator",
+      "name": "EMI Calculator",
       "icon": "Calculate",
       "color": "cyan",
+      "showOnHome": true,
+      "isPopular": false,
+      "liveData": null,
+      "prices": null
+    },
+    {
+      "id": "gst-calculator",
+      "name": "GST Calculator",
+      "icon": "Percent",
+      "color": "indigo",
       "showOnHome": true,
       "isPopular": false,
       "liveData": null,
@@ -291,247 +287,1119 @@
     }
   ],
   "subCategories": [
-    { "id": "fuel-prices-petrol", "categoryId": "fuel-prices", "name": "Petrol", "liveFilter": "petrol", "items": [
-      { "id": "petrol", "name": "Petrol", "unit": "L" }
-    ] },
-    { "id": "fuel-prices-diesel", "categoryId": "fuel-prices", "name": "Diesel", "liveFilter": "diesel", "items": [
-      { "id": "diesel", "name": "Diesel", "unit": "L" }
-    ] },
-    { "id": "fuel-prices-cng", "categoryId": "fuel-prices", "name": "CNG", "liveFilter": "cng", "items": [
-      { "id": "cng", "name": "CNG", "unit": "Kg" }
-    ] },
-    { "id": "fuel-prices-auto-lpg", "categoryId": "fuel-prices", "name": "Auto LPG", "liveFilter": "autoLpg", "items": [
-      { "id": "auto-lpg", "name": "Auto LPG", "unit": "L" }
-    ] },
-    { "id": "fuel-prices-lpg-domestic", "categoryId": "fuel-prices", "name": "Domestic LPG", "liveFilter": "domestic", "items": [
-      { "id": "lpg-domestic", "name": "Domestic LPG", "unit": "14.2 Kg" }
-    ] },
-    { "id": "fuel-prices-lpg-commercial", "categoryId": "fuel-prices", "name": "Commercial LPG", "liveFilter": "commercial", "items": [
-      { "id": "lpg-commercial", "name": "Commercial LPG", "unit": "19 Kg" }
-    ] },
-    { "id": "chicken-meat-chicken", "categoryId": "chicken-meat", "name": "Chicken", "liveFilter": "Chicken", "items": [
-      { "id": "chicken-live", "name": "Chicken (Live)", "unit": "Kg" },
-      { "id": "chicken-skinless", "name": "Chicken (Skinless)", "unit": "Kg" },
-      { "id": "chicken-boneless", "name": "Chicken (Boneless)", "unit": "Kg" },
-      { "id": "chicken-country", "name": "Country Chicken", "unit": "Kg" }
-    ] },
-    { "id": "chicken-meat-mutton", "categoryId": "chicken-meat", "name": "Mutton", "liveFilter": "Mutton", "items": [
-      { "id": "mutton", "name": "Mutton (With Bone)", "unit": "Kg" },
-      { "id": "mutton-boneless", "name": "Mutton (Boneless)", "unit": "Kg" }
-    ] },
-    { "id": "chicken-meat-fish", "categoryId": "chicken-meat", "name": "Fish", "liveFilter": "Fish", "items": [
-      { "id": "fish-rohu", "name": "Fish (Rohu / Katla)", "unit": "Kg" },
-      { "id": "fish-pomfret", "name": "Fish (Pomfret)", "unit": "Kg" }
-    ] },
-    { "id": "gold-silver-gold", "categoryId": "gold-silver", "name": "Gold", "liveFilter": "Gold", "items": [
-      { "id": "gold-24k", "name": "24K Gold", "unit": "g" },
-      { "id": "gold-22k", "name": "22K Gold", "unit": "g" },
-      { "id": "gold-18k", "name": "18K Gold", "unit": "g" }
-    ] },
-    { "id": "gold-silver-silver", "categoryId": "gold-silver", "name": "Silver", "liveFilter": "Silver", "items": [
-      { "id": "silver", "name": "Silver", "unit": "g" }
-    ] },
-    { "id": "gold-silver-platinum", "categoryId": "gold-silver", "name": "Platinum", "liveFilter": "Platinum", "items": [
-      { "id": "platinum", "name": "Platinum", "unit": "g" }
-    ] },
-    { "id": "grocery-rice-rice", "categoryId": "grocery-rice", "name": "Rice", "liveFilter": "Rice", "items": [
-      { "id": "rice", "name": "Rice (Medium)", "unit": "Kg" }
-    ] },
-    { "id": "grocery-rice-dal", "categoryId": "grocery-rice", "name": "Dal", "liveFilter": null, "items": [
-      { "id": "toor-dal", "name": "Toor Dal", "unit": "Kg" }
-    ] },
-    { "id": "grocery-rice-sugar", "categoryId": "grocery-rice", "name": "Sugar", "liveFilter": null, "items": [
-      { "id": "sugar", "name": "Sugar", "unit": "Kg" }
-    ] },
-    { "id": "grocery-rice-milk", "categoryId": "grocery-rice", "name": "Milk", "liveFilter": null, "items": [
-      { "id": "milk", "name": "Toned Milk", "unit": "L" }
-    ] },
-    { "id": "grocery-rice-eggs", "categoryId": "grocery-rice", "name": "Eggs", "liveFilter": null, "items": [
-      { "id": "eggs", "name": "Eggs", "unit": "Dozen" }
-    ] },
-    { "id": "grocery-rice-dairy", "categoryId": "grocery-rice", "name": "Dairy", "liveFilter": "Dairy", "items": [] },
-    { "id": "grocery-rice-poultry", "categoryId": "grocery-rice", "name": "Poultry", "liveFilter": "Poultry", "items": [] },
-    { "id": "vegetable-prices-tomato", "categoryId": "vegetable-prices", "name": "Tomato", "liveFilter": "tomato", "items": [
-      { "id": "tomato", "name": "Tomato", "unit": "Kg" }
-    ] },
-    { "id": "vegetable-prices-onion", "categoryId": "vegetable-prices", "name": "Onion", "liveFilter": "onion", "items": [
-      { "id": "onion", "name": "Onion", "unit": "Kg" }
-    ] },
-    { "id": "vegetable-prices-potato", "categoryId": "vegetable-prices", "name": "Potato", "liveFilter": "potato", "items": [
-      { "id": "potato", "name": "Potato", "unit": "Kg" }
-    ] },
-    { "id": "vegetable-prices-cauliflower", "categoryId": "vegetable-prices", "name": "Cauliflower", "liveFilter": "cauliflower", "items": [
-      { "id": "cauliflower", "name": "Cauliflower", "unit": "Kg" }
-    ] },
-    { "id": "vegetable-prices-beans", "categoryId": "vegetable-prices", "name": "Beans", "liveFilter": "beans", "items": [
-      { "id": "beans", "name": "Beans", "unit": "Kg" }
-    ] },
-    { "id": "vegetable-prices-bitter-gourd", "categoryId": "vegetable-prices", "name": "Bitter Gourd", "liveFilter": "bitterGourd", "items": [
-      { "id": "bitter-gourd", "name": "Bitter Gourd", "unit": "Kg" }
-    ] },
-    { "id": "property-prices-land", "categoryId": "property-prices", "name": "Land", "liveFilter": null, "items": [
-      { "id": "land", "name": "Land", "unit": "Acre" }
-    ] },
-    { "id": "property-prices-flats", "categoryId": "property-prices", "name": "Flats", "liveFilter": null, "items": [
-      { "id": "flat", "name": "Flat", "unit": "Sq.Ft" }
-    ] },
-    { "id": "property-prices-rent", "categoryId": "property-prices", "name": "Rent", "liveFilter": null, "items": [
-      { "id": "rent", "name": "Rent (2 BHK)", "unit": "Month" }
-    ] },
-    { "id": "stock-market-nifty", "categoryId": "stock-market", "name": "Nifty", "liveFilter": null, "items": [
-      { "id": "nifty-50", "name": "Nifty 50", "unit": "" }
-    ] },
-    { "id": "stock-market-sensex", "categoryId": "stock-market", "name": "Sensex", "liveFilter": null, "items": [
-      { "id": "sensex", "name": "Sensex", "unit": "" }
-    ] },
-    { "id": "stock-market-midcap", "categoryId": "stock-market", "name": "MidCap", "liveFilter": null, "items": [
-      { "id": "nifty-midcap", "name": "Nifty MidCap 100", "unit": "" }
-    ] },
-    { "id": "vehicle-prices-cars", "categoryId": "vehicle-prices", "name": "Cars", "liveFilter": null, "items": [
-      { "id": "swift", "name": "Swift (New)", "unit": "Unit" },
-      { "id": "creta", "name": "Creta (New)", "unit": "Unit" }
-    ] },
-    { "id": "vehicle-prices-bikes", "categoryId": "vehicle-prices", "name": "Bikes", "liveFilter": null, "items": [
-      { "id": "activa", "name": "Honda Activa", "unit": "Unit" },
-      { "id": "meteor-350", "name": "Royal Enfield Meteor 350", "unit": "Unit" }
-    ] },
-    { "id": "vehicle-prices-ev", "categoryId": "vehicle-prices", "name": "EV", "liveFilter": null, "items": [
-      { "id": "chetak", "name": "Bajaj Chetak", "unit": "Unit" },
-      { "id": "iqube", "name": "TVS iQube", "unit": "Unit" }
-    ] },
-    { "id": "vehicle-prices-petrol", "categoryId": "vehicle-prices", "name": "Petrol", "liveFilter": "Petrol", "items": [] },
-    { "id": "vehicle-prices-electric-ev", "categoryId": "vehicle-prices", "name": "Electric (EV)", "liveFilter": "Electric (EV)", "items": [] },
-    { "id": "electronics-prices-mobile", "categoryId": "electronics-prices", "name": "Mobile", "liveFilter": null, "items": [
-      { "id": "iphone-16", "name": "iPhone 16", "unit": "Unit" },
-      { "id": "samsung-s25", "name": "Samsung S25", "unit": "Unit" }
-    ] },
-    { "id": "electronics-prices-laptop", "categoryId": "electronics-prices", "name": "Laptop", "liveFilter": null, "items": [
-      { "id": "macbook-air", "name": "MacBook Air", "unit": "Unit" }
-    ] },
-    { "id": "electronics-prices-tv", "categoryId": "electronics-prices", "name": "TV", "liveFilter": null, "items": [
-      { "id": "led-tv-43", "name": "LED TV (43 inch)", "unit": "Unit" }
-    ] },
-    { "id": "top-100-stocks-most-active-by-volume", "categoryId": "top-100-stocks", "name": "Most Active by Volume", "liveFilter": "Most Active by Volume", "items": [] },
-    { "id": "top-100-stocks-nifty-50-large-cap", "categoryId": "top-100-stocks", "name": "Nifty 50 Large-Cap", "liveFilter": "Nifty 50 Large-Cap", "items": [] },
-    { "id": "top-100-stocks-nifty-next-50-large-cap", "categoryId": "top-100-stocks", "name": "Nifty Next 50 & Large-Cap", "liveFilter": "Nifty Next 50 & Large-Cap", "items": [] },
-    { "id": "loans-forex-public", "categoryId": "loans-forex", "name": "Public Banks", "liveFilter": "Public Banks", "items": [] },
-    { "id": "loans-forex-private", "categoryId": "loans-forex", "name": "Private Banks", "liveFilter": "Private Banks", "items": [] },
-    { "id": "entertainment-ott", "categoryId": "entertainment", "name": "OTT", "liveFilter": "OTT", "items": [] },
-    { "id": "entertainment-movie-reviews", "categoryId": "entertainment", "name": "Movie Reviews", "liveFilter": "Movie Reviews", "items": [] },
-    { "id": "sports-cricket", "categoryId": "sports", "name": "Cricket", "liveFilter": "Cricket", "items": [] },
-    { "id": "sports-volleyball", "categoryId": "sports", "name": "Volleyball", "liveFilter": "Volleyball", "items": [] },
-    { "id": "sports-football", "categoryId": "sports", "name": "Football", "liveFilter": "Football", "items": [] },
-    { "id": "events-comedy-show", "categoryId": "events", "name": "Comedy Show", "liveFilter": "Comedy Show", "items": [] },
-    { "id": "events-movie-pre-release", "categoryId": "events", "name": "Movie Pre-Release", "liveFilter": "Movie Pre-Release", "items": [] },
-    { "id": "events-success-meet", "categoryId": "events", "name": "Success Meet", "liveFilter": "Success Meet", "items": [] }
-  ],
-  "states": [
-    { "id": "telangana", "name": "Telangana" },
-    { "id": "andhra-pradesh", "name": "Andhra Pradesh" },
-    { "id": "tamil-nadu", "name": "Tamil Nadu" },
-    { "id": "karnataka", "name": "Karnataka" },
-    { "id": "maharashtra", "name": "Maharashtra" },
-    { "id": "gujarat", "name": "Gujarat" },
-    { "id": "rajasthan", "name": "Rajasthan" },
-    { "id": "madhya-pradesh", "name": "Madhya Pradesh" },
-    { "id": "delhi", "name": "Delhi" },
-    { "id": "uttar-pradesh", "name": "Uttar Pradesh" },
-    { "id": "west-bengal", "name": "West Bengal" },
-    { "id": "kerala", "name": "Kerala" }
-  ],
-  "cities": [
-    { "id": "hyderabad", "stateId": "telangana", "name": "Hyderabad", "latitude": 17.385, "longitude": 78.487 },
-    { "id": "warangal", "stateId": "telangana", "name": "Warangal", "latitude": 17.969, "longitude": 79.594 },
-    { "id": "nizamabad", "stateId": "telangana", "name": "Nizamabad", "latitude": 18.672, "longitude": 78.094 },
-    { "id": "karimnagar", "stateId": "telangana", "name": "Karimnagar", "latitude": 18.438, "longitude": 79.129 },
-    { "id": "khammam", "stateId": "telangana", "name": "Khammam", "latitude": 17.247, "longitude": 80.151 },
-    { "id": "rangareddy", "stateId": "telangana", "name": "Rangareddy", "latitude": 17.2, "longitude": 78.28 },
-    { "id": "mahabubnagar", "stateId": "telangana", "name": "Mahabubnagar", "latitude": 16.737, "longitude": 77.986 },
-    { "id": "siddipet", "stateId": "telangana", "name": "Siddipet", "latitude": 18.102, "longitude": 78.852 },
-    { "id": "adilabad", "stateId": "telangana", "name": "Adilabad", "latitude": 19.664, "longitude": 78.532 },
-    { "id": "jagtial", "stateId": "telangana", "name": "Jagtial", "latitude": 18.794, "longitude": 78.913 },
-    { "id": "vijayawada", "stateId": "andhra-pradesh", "name": "Vijayawada", "latitude": 16.506, "longitude": 80.648 },
-    { "id": "visakhapatnam", "stateId": "andhra-pradesh", "name": "Visakhapatnam", "latitude": 17.687, "longitude": 83.218 },
-    { "id": "guntur", "stateId": "andhra-pradesh", "name": "Guntur", "latitude": 16.306, "longitude": 80.437 },
-    { "id": "tirupati", "stateId": "andhra-pradesh", "name": "Tirupati", "latitude": 13.629, "longitude": 79.419 },
-    { "id": "nellore", "stateId": "andhra-pradesh", "name": "Nellore", "latitude": 14.443, "longitude": 79.987 },
-    { "id": "kurnool", "stateId": "andhra-pradesh", "name": "Kurnool", "latitude": 15.828, "longitude": 78.037 },
-    { "id": "chennai", "stateId": "tamil-nadu", "name": "Chennai", "latitude": 13.083, "longitude": 80.271 },
-    { "id": "coimbatore", "stateId": "tamil-nadu", "name": "Coimbatore", "latitude": 11.017, "longitude": 76.956 },
-    { "id": "madurai", "stateId": "tamil-nadu", "name": "Madurai", "latitude": 9.925, "longitude": 78.12 },
-    { "id": "salem", "stateId": "tamil-nadu", "name": "Salem", "latitude": 11.664, "longitude": 78.146 },
-    { "id": "tiruchirappalli", "stateId": "tamil-nadu", "name": "Tiruchirappalli", "latitude": 10.79, "longitude": 78.705 },
-    { "id": "bengaluru", "stateId": "karnataka", "name": "Bengaluru", "latitude": 12.972, "longitude": 77.594 },
-    { "id": "mysuru", "stateId": "karnataka", "name": "Mysuru", "latitude": 12.296, "longitude": 76.639 },
-    { "id": "mangaluru", "stateId": "karnataka", "name": "Mangaluru", "latitude": 12.914, "longitude": 74.856 },
-    { "id": "hubballi", "stateId": "karnataka", "name": "Hubballi", "latitude": 15.365, "longitude": 75.124 },
-    { "id": "belagavi", "stateId": "karnataka", "name": "Belagavi", "latitude": 15.85, "longitude": 74.498 },
-    { "id": "mumbai", "stateId": "maharashtra", "name": "Mumbai", "latitude": 19.076, "longitude": 72.878 },
-    { "id": "pune", "stateId": "maharashtra", "name": "Pune", "latitude": 18.52, "longitude": 73.857 },
-    { "id": "nagpur", "stateId": "maharashtra", "name": "Nagpur", "latitude": 21.146, "longitude": 79.088 },
-    { "id": "nashik", "stateId": "maharashtra", "name": "Nashik", "latitude": 19.998, "longitude": 73.79 },
-    { "id": "solapur", "stateId": "maharashtra", "name": "Solapur", "latitude": 17.66, "longitude": 75.906 },
-    { "id": "ahmedabad", "stateId": "gujarat", "name": "Ahmedabad", "latitude": 23.023, "longitude": 72.571 },
-    { "id": "surat", "stateId": "gujarat", "name": "Surat", "latitude": 21.17, "longitude": 72.831 },
-    { "id": "vadodara", "stateId": "gujarat", "name": "Vadodara", "latitude": 22.307, "longitude": 73.181 },
-    { "id": "rajkot", "stateId": "gujarat", "name": "Rajkot", "latitude": 22.304, "longitude": 70.802 },
-    { "id": "jaipur", "stateId": "rajasthan", "name": "Jaipur", "latitude": 26.912, "longitude": 75.787 },
-    { "id": "jodhpur", "stateId": "rajasthan", "name": "Jodhpur", "latitude": 26.239, "longitude": 73.024 },
-    { "id": "udaipur", "stateId": "rajasthan", "name": "Udaipur", "latitude": 24.585, "longitude": 73.712 },
-    { "id": "kota", "stateId": "rajasthan", "name": "Kota", "latitude": 25.214, "longitude": 75.865 },
-    { "id": "bhopal", "stateId": "madhya-pradesh", "name": "Bhopal", "latitude": 23.26, "longitude": 77.413 },
-    { "id": "indore", "stateId": "madhya-pradesh", "name": "Indore", "latitude": 22.72, "longitude": 75.858 },
-    { "id": "gwalior", "stateId": "madhya-pradesh", "name": "Gwalior", "latitude": 26.218, "longitude": 78.183 },
-    { "id": "jabalpur", "stateId": "madhya-pradesh", "name": "Jabalpur", "latitude": 23.182, "longitude": 79.986 },
-    { "id": "new-delhi", "stateId": "delhi", "name": "New Delhi", "latitude": 28.614, "longitude": 77.209 },
-    { "id": "dwarka", "stateId": "delhi", "name": "Dwarka", "latitude": 28.592, "longitude": 77.046 },
-    { "id": "rohini", "stateId": "delhi", "name": "Rohini", "latitude": 28.736, "longitude": 77.113 },
-    { "id": "lucknow", "stateId": "uttar-pradesh", "name": "Lucknow", "latitude": 26.847, "longitude": 80.946 },
-    { "id": "kanpur", "stateId": "uttar-pradesh", "name": "Kanpur", "latitude": 26.45, "longitude": 80.332 },
-    { "id": "varanasi", "stateId": "uttar-pradesh", "name": "Varanasi", "latitude": 25.318, "longitude": 82.974 },
-    { "id": "agra", "stateId": "uttar-pradesh", "name": "Agra", "latitude": 27.177, "longitude": 78.008 },
-    { "id": "kolkata", "stateId": "west-bengal", "name": "Kolkata", "latitude": 22.573, "longitude": 88.364 },
-    { "id": "howrah", "stateId": "west-bengal", "name": "Howrah", "latitude": 22.596, "longitude": 88.264 },
-    { "id": "siliguri", "stateId": "west-bengal", "name": "Siliguri", "latitude": 26.727, "longitude": 88.395 },
-    { "id": "durgapur", "stateId": "west-bengal", "name": "Durgapur", "latitude": 23.52, "longitude": 87.312 },
-    { "id": "thiruvananthapuram", "stateId": "kerala", "name": "Thiruvananthapuram", "latitude": 8.524, "longitude": 76.936 },
-    { "id": "kochi", "stateId": "kerala", "name": "Kochi", "latitude": 9.931, "longitude": 76.267 },
-    { "id": "kozhikode", "stateId": "kerala", "name": "Kozhikode", "latitude": 11.259, "longitude": 75.78 },
-    { "id": "thrissur", "stateId": "kerala", "name": "Thrissur", "latitude": 10.528, "longitude": 76.214 }
-  ],
-  "sponsoredAds": [
     {
-      "id": "bullion",
-      "badge": "Bullion Desk",
-      "title": "24K Gold at ₹1,30,490 / 10g Today",
-      "subtitle": "Compare IBJA & MCX live benchmarks • Zero hidden fees",
-      "categoryId": "gold-silver"
+      "id": "fuel-prices-petrol",
+      "categoryId": "fuel-prices",
+      "name": "Petrol",
+      "liveFilter": "petrol",
+      "items": [
+        {
+          "id": "petrol",
+          "name": "Petrol",
+          "unit": "L"
+        }
+      ]
     },
     {
-      "id": "ev",
-      "badge": "EV Mobility",
-      "title": "Compare Bajaj Chetak, TVS iQube & Ather 450X",
-      "subtitle": "Ex-showroom prices from ₹1,19,270 • Tap Vehicles icon",
-      "categoryId": "vehicle-prices"
+      "id": "fuel-prices-diesel",
+      "categoryId": "fuel-prices",
+      "name": "Diesel",
+      "liveFilter": "diesel",
+      "items": [
+        {
+          "id": "diesel",
+          "name": "Diesel",
+          "unit": "L"
+        }
+      ]
     },
     {
-      "id": "equity",
-      "badge": "Equity Pulse",
-      "title": "Top 100 NSE Movers & Nifty 50 Snapshot",
-      "subtitle": "Sensex 84,512.45 • Search any ticker across 12 sheets",
-      "categoryId": "top-100-stocks"
+      "id": "fuel-prices-cng",
+      "categoryId": "fuel-prices",
+      "name": "CNG",
+      "liveFilter": "cng",
+      "items": [
+        {
+          "id": "cng",
+          "name": "CNG",
+          "unit": "Kg"
+        }
+      ]
     },
     {
-      "id": "panchangam",
-      "badge": "Daily Panchangam",
-      "title": "Amritakalam: 11:12 AM – 12:59 PM IST",
-      "subtitle": "Agrahayana Masam • Sukla Paksha • Tap Panchangam icon",
-      "categoryId": "panchangam"
+      "id": "fuel-prices-auto-lpg",
+      "categoryId": "fuel-prices",
+      "name": "Auto LPG",
+      "liveFilter": "autoLpg",
+      "items": [
+        {
+          "id": "auto-lpg",
+          "name": "Auto LPG",
+          "unit": "L"
+        }
+      ]
+    },
+    {
+      "id": "fuel-prices-lpg-domestic",
+      "categoryId": "fuel-prices",
+      "name": "Domestic LPG",
+      "liveFilter": "domestic",
+      "items": [
+        {
+          "id": "lpg-domestic",
+          "name": "Domestic LPG",
+          "unit": "14.2 Kg"
+        }
+      ]
+    },
+    {
+      "id": "fuel-prices-lpg-commercial",
+      "categoryId": "fuel-prices",
+      "name": "Commercial LPG",
+      "liveFilter": "commercial",
+      "items": [
+        {
+          "id": "lpg-commercial",
+          "name": "Commercial LPG",
+          "unit": "19 Kg"
+        }
+      ]
+    },
+    {
+      "id": "chicken-meat-chicken",
+      "categoryId": "chicken-meat",
+      "name": "Chicken",
+      "liveFilter": "Chicken",
+      "items": [
+        {
+          "id": "chicken-live",
+          "name": "Chicken (Live)",
+          "unit": "Kg"
+        },
+        {
+          "id": "chicken-skinless",
+          "name": "Chicken (Skinless)",
+          "unit": "Kg"
+        },
+        {
+          "id": "chicken-boneless",
+          "name": "Chicken (Boneless)",
+          "unit": "Kg"
+        },
+        {
+          "id": "chicken-country",
+          "name": "Country Chicken",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "chicken-meat-mutton",
+      "categoryId": "chicken-meat",
+      "name": "Mutton",
+      "liveFilter": "Mutton",
+      "items": [
+        {
+          "id": "mutton",
+          "name": "Mutton (With Bone)",
+          "unit": "Kg"
+        },
+        {
+          "id": "mutton-boneless",
+          "name": "Mutton (Boneless)",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "chicken-meat-fish",
+      "categoryId": "chicken-meat",
+      "name": "Fish",
+      "liveFilter": "Fish",
+      "items": [
+        {
+          "id": "fish-rohu",
+          "name": "Fish (Rohu / Katla)",
+          "unit": "Kg"
+        },
+        {
+          "id": "fish-pomfret",
+          "name": "Fish (Pomfret)",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "gold-silver-gold",
+      "categoryId": "gold-silver",
+      "name": "Gold",
+      "liveFilter": "Gold",
+      "items": [
+        {
+          "id": "gold-24k",
+          "name": "24K Gold",
+          "unit": "g"
+        },
+        {
+          "id": "gold-22k",
+          "name": "22K Gold",
+          "unit": "g"
+        },
+        {
+          "id": "gold-18k",
+          "name": "18K Gold",
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "id": "gold-silver-silver",
+      "categoryId": "gold-silver",
+      "name": "Silver",
+      "liveFilter": "Silver",
+      "items": [
+        {
+          "id": "silver",
+          "name": "Silver",
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "id": "gold-silver-platinum",
+      "categoryId": "gold-silver",
+      "name": "Platinum",
+      "liveFilter": "Platinum",
+      "items": [
+        {
+          "id": "platinum",
+          "name": "Platinum",
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "id": "grocery-rice-rice",
+      "categoryId": "grocery-rice",
+      "name": "Rice",
+      "liveFilter": "Rice",
+      "items": [
+        {
+          "id": "rice",
+          "name": "Rice (Medium)",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "grocery-rice-dal",
+      "categoryId": "grocery-rice",
+      "name": "Dal",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "toor-dal",
+          "name": "Toor Dal",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "grocery-rice-sugar",
+      "categoryId": "grocery-rice",
+      "name": "Sugar",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "sugar",
+          "name": "Sugar",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "grocery-rice-milk",
+      "categoryId": "grocery-rice",
+      "name": "Milk",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "milk",
+          "name": "Toned Milk",
+          "unit": "L"
+        }
+      ]
+    },
+    {
+      "id": "grocery-rice-eggs",
+      "categoryId": "grocery-rice",
+      "name": "Eggs",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "eggs",
+          "name": "Eggs",
+          "unit": "Dozen"
+        }
+      ]
+    },
+    {
+      "id": "grocery-rice-dairy",
+      "categoryId": "grocery-rice",
+      "name": "Dairy",
+      "liveFilter": "Dairy",
+      "items": []
+    },
+    {
+      "id": "grocery-rice-poultry",
+      "categoryId": "grocery-rice",
+      "name": "Poultry",
+      "liveFilter": "Poultry",
+      "items": []
+    },
+    {
+      "id": "vegetable-prices-tomato",
+      "categoryId": "vegetable-prices",
+      "name": "Tomato",
+      "liveFilter": "tomato",
+      "items": [
+        {
+          "id": "tomato",
+          "name": "Tomato",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-prices-onion",
+      "categoryId": "vegetable-prices",
+      "name": "Onion",
+      "liveFilter": "onion",
+      "items": [
+        {
+          "id": "onion",
+          "name": "Onion",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-prices-potato",
+      "categoryId": "vegetable-prices",
+      "name": "Potato",
+      "liveFilter": "potato",
+      "items": [
+        {
+          "id": "potato",
+          "name": "Potato",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-prices-cauliflower",
+      "categoryId": "vegetable-prices",
+      "name": "Cauliflower",
+      "liveFilter": "cauliflower",
+      "items": [
+        {
+          "id": "cauliflower",
+          "name": "Cauliflower",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-prices-beans",
+      "categoryId": "vegetable-prices",
+      "name": "Beans",
+      "liveFilter": "beans",
+      "items": [
+        {
+          "id": "beans",
+          "name": "Beans",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-prices-bitter-gourd",
+      "categoryId": "vegetable-prices",
+      "name": "Bitter Gourd",
+      "liveFilter": "bitterGourd",
+      "items": [
+        {
+          "id": "bitter-gourd",
+          "name": "Bitter Gourd",
+          "unit": "Kg"
+        }
+      ]
+    },
+    {
+      "id": "property-prices-land",
+      "categoryId": "property-prices",
+      "name": "Land",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "land",
+          "name": "Land",
+          "unit": "Acre"
+        }
+      ]
+    },
+    {
+      "id": "property-prices-flats",
+      "categoryId": "property-prices",
+      "name": "Flats",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "flat",
+          "name": "Flat",
+          "unit": "Sq.Ft"
+        }
+      ]
+    },
+    {
+      "id": "property-prices-rent",
+      "categoryId": "property-prices",
+      "name": "Rent",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "rent",
+          "name": "Rent (2 BHK)",
+          "unit": "Month"
+        }
+      ]
+    },
+    {
+      "id": "stock-market-nifty",
+      "categoryId": "stock-market",
+      "name": "Nifty",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "nifty-50",
+          "name": "Nifty 50",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "id": "stock-market-sensex",
+      "categoryId": "stock-market",
+      "name": "Sensex",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "sensex",
+          "name": "Sensex",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "id": "stock-market-midcap",
+      "categoryId": "stock-market",
+      "name": "MidCap",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "nifty-midcap",
+          "name": "Nifty MidCap 100",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "id": "vehicle-prices-cars",
+      "categoryId": "vehicle-prices",
+      "name": "Cars",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "swift",
+          "name": "Swift (New)",
+          "unit": "Unit"
+        },
+        {
+          "id": "creta",
+          "name": "Creta (New)",
+          "unit": "Unit"
+        }
+      ]
+    },
+    {
+      "id": "vehicle-prices-bikes",
+      "categoryId": "vehicle-prices",
+      "name": "Bikes",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "activa",
+          "name": "Honda Activa",
+          "unit": "Unit"
+        },
+        {
+          "id": "meteor-350",
+          "name": "Royal Enfield Meteor 350",
+          "unit": "Unit"
+        }
+      ]
+    },
+    {
+      "id": "vehicle-prices-ev",
+      "categoryId": "vehicle-prices",
+      "name": "EV",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "chetak",
+          "name": "Bajaj Chetak",
+          "unit": "Unit"
+        },
+        {
+          "id": "iqube",
+          "name": "TVS iQube",
+          "unit": "Unit"
+        }
+      ]
+    },
+    {
+      "id": "vehicle-prices-petrol",
+      "categoryId": "vehicle-prices",
+      "name": "Petrol",
+      "liveFilter": "Petrol",
+      "items": []
+    },
+    {
+      "id": "vehicle-prices-electric-ev",
+      "categoryId": "vehicle-prices",
+      "name": "Electric (EV)",
+      "liveFilter": "Electric (EV)",
+      "items": []
+    },
+    {
+      "id": "electronics-prices-mobile",
+      "categoryId": "electronics-prices",
+      "name": "Mobile",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "iphone-16",
+          "name": "iPhone 16",
+          "unit": "Unit"
+        },
+        {
+          "id": "samsung-s25",
+          "name": "Samsung S25",
+          "unit": "Unit"
+        }
+      ]
+    },
+    {
+      "id": "electronics-prices-laptop",
+      "categoryId": "electronics-prices",
+      "name": "Laptop",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "macbook-air",
+          "name": "MacBook Air",
+          "unit": "Unit"
+        }
+      ]
+    },
+    {
+      "id": "electronics-prices-tv",
+      "categoryId": "electronics-prices",
+      "name": "TV",
+      "liveFilter": null,
+      "items": [
+        {
+          "id": "led-tv-43",
+          "name": "LED TV (43 inch)",
+          "unit": "Unit"
+        }
+      ]
+    },
+    {
+      "id": "loans-forex-public",
+      "categoryId": "loans-forex",
+      "name": "Public Banks",
+      "liveFilter": "Public Banks",
+      "items": []
+    },
+    {
+      "id": "loans-forex-private",
+      "categoryId": "loans-forex",
+      "name": "Private Banks",
+      "liveFilter": "Private Banks",
+      "items": []
+    },
+    {
+      "id": "loans-forex-conversion",
+      "categoryId": "loans-forex",
+      "name": "Conversion",
+      "liveFilter": "Conversion",
+      "items": []
+    },
+    {
+      "id": "entertainment-ott",
+      "categoryId": "entertainment",
+      "name": "OTT",
+      "liveFilter": "OTT",
+      "items": []
+    },
+    {
+      "id": "entertainment-movie-reviews",
+      "categoryId": "entertainment",
+      "name": "Movie Reviews",
+      "liveFilter": "Movie Reviews",
+      "items": []
+    },
+    {
+      "id": "sports-cricket",
+      "categoryId": "sports",
+      "name": "Cricket",
+      "liveFilter": "Cricket",
+      "items": []
+    },
+    {
+      "id": "sports-volleyball",
+      "categoryId": "sports",
+      "name": "Volleyball",
+      "liveFilter": "Volleyball",
+      "items": []
+    },
+    {
+      "id": "sports-football",
+      "categoryId": "sports",
+      "name": "Football",
+      "liveFilter": "Football",
+      "items": []
+    },
+    {
+      "id": "events-comedy-show",
+      "categoryId": "events",
+      "name": "Comedy Show",
+      "liveFilter": "Comedy Show",
+      "items": []
+    },
+    {
+      "id": "events-movie-pre-release",
+      "categoryId": "events",
+      "name": "Movie Pre-Release",
+      "liveFilter": "Movie Pre-Release",
+      "items": []
+    },
+    {
+      "id": "events-success-meet",
+      "categoryId": "events",
+      "name": "Success Meet",
+      "liveFilter": "Success Meet",
+      "items": []
+    },
+    {
+      "id": "govt-jobs-central",
+      "categoryId": "govt-jobs",
+      "name": "Central Govt Jobs",
+      "liveFilter": "Central",
+      "items": []
+    },
+    {
+      "id": "govt-jobs-state",
+      "categoryId": "govt-jobs",
+      "name": "State Govt Jobs",
+      "liveFilter": "State",
+      "items": []
+    },
+    {
+      "id": "govt-schemes-central",
+      "categoryId": "govt-schemes",
+      "name": "Central Govt Schemes",
+      "liveFilter": "Central",
+      "items": []
+    },
+    {
+      "id": "govt-schemes-state",
+      "categoryId": "govt-schemes",
+      "name": "State Govt Schemes",
+      "liveFilter": "State",
+      "items": []
     }
   ],
-  "imageAds": [
+  "states": [
+    {
+      "id": "telangana",
+      "name": "Telangana"
+    },
+    {
+      "id": "andhra-pradesh",
+      "name": "Andhra Pradesh"
+    },
+    {
+      "id": "tamil-nadu",
+      "name": "Tamil Nadu"
+    },
+    {
+      "id": "karnataka",
+      "name": "Karnataka"
+    },
+    {
+      "id": "maharashtra",
+      "name": "Maharashtra"
+    },
+    {
+      "id": "gujarat",
+      "name": "Gujarat"
+    },
+    {
+      "id": "rajasthan",
+      "name": "Rajasthan"
+    },
+    {
+      "id": "madhya-pradesh",
+      "name": "Madhya Pradesh"
+    },
+    {
+      "id": "delhi",
+      "name": "Delhi"
+    },
+    {
+      "id": "uttar-pradesh",
+      "name": "Uttar Pradesh"
+    },
+    {
+      "id": "west-bengal",
+      "name": "West Bengal"
+    },
+    {
+      "id": "kerala",
+      "name": "Kerala"
+    }
+  ],
+  "cities": [
+    {
+      "id": "hyderabad",
+      "stateId": "telangana",
+      "name": "Hyderabad",
+      "latitude": 17.385,
+      "longitude": 78.487
+    },
+    {
+      "id": "warangal",
+      "stateId": "telangana",
+      "name": "Warangal",
+      "latitude": 17.969,
+      "longitude": 79.594
+    },
+    {
+      "id": "nizamabad",
+      "stateId": "telangana",
+      "name": "Nizamabad",
+      "latitude": 18.672,
+      "longitude": 78.094
+    },
+    {
+      "id": "karimnagar",
+      "stateId": "telangana",
+      "name": "Karimnagar",
+      "latitude": 18.438,
+      "longitude": 79.129
+    },
+    {
+      "id": "khammam",
+      "stateId": "telangana",
+      "name": "Khammam",
+      "latitude": 17.247,
+      "longitude": 80.151
+    },
+    {
+      "id": "rangareddy",
+      "stateId": "telangana",
+      "name": "Rangareddy",
+      "latitude": 17.2,
+      "longitude": 78.28
+    },
+    {
+      "id": "mahabubnagar",
+      "stateId": "telangana",
+      "name": "Mahabubnagar",
+      "latitude": 16.737,
+      "longitude": 77.986
+    },
+    {
+      "id": "siddipet",
+      "stateId": "telangana",
+      "name": "Siddipet",
+      "latitude": 18.102,
+      "longitude": 78.852
+    },
+    {
+      "id": "adilabad",
+      "stateId": "telangana",
+      "name": "Adilabad",
+      "latitude": 19.664,
+      "longitude": 78.532
+    },
+    {
+      "id": "jagtial",
+      "stateId": "telangana",
+      "name": "Jagtial",
+      "latitude": 18.794,
+      "longitude": 78.913
+    },
+    {
+      "id": "vijayawada",
+      "stateId": "andhra-pradesh",
+      "name": "Vijayawada",
+      "latitude": 16.506,
+      "longitude": 80.648
+    },
+    {
+      "id": "visakhapatnam",
+      "stateId": "andhra-pradesh",
+      "name": "Visakhapatnam",
+      "latitude": 17.687,
+      "longitude": 83.218
+    },
+    {
+      "id": "guntur",
+      "stateId": "andhra-pradesh",
+      "name": "Guntur",
+      "latitude": 16.306,
+      "longitude": 80.437
+    },
+    {
+      "id": "tirupati",
+      "stateId": "andhra-pradesh",
+      "name": "Tirupati",
+      "latitude": 13.629,
+      "longitude": 79.419
+    },
+    {
+      "id": "nellore",
+      "stateId": "andhra-pradesh",
+      "name": "Nellore",
+      "latitude": 14.443,
+      "longitude": 79.987
+    },
+    {
+      "id": "kurnool",
+      "stateId": "andhra-pradesh",
+      "name": "Kurnool",
+      "latitude": 15.828,
+      "longitude": 78.037
+    },
+    {
+      "id": "chennai",
+      "stateId": "tamil-nadu",
+      "name": "Chennai",
+      "latitude": 13.083,
+      "longitude": 80.271
+    },
+    {
+      "id": "coimbatore",
+      "stateId": "tamil-nadu",
+      "name": "Coimbatore",
+      "latitude": 11.017,
+      "longitude": 76.956
+    },
+    {
+      "id": "madurai",
+      "stateId": "tamil-nadu",
+      "name": "Madurai",
+      "latitude": 9.925,
+      "longitude": 78.12
+    },
+    {
+      "id": "salem",
+      "stateId": "tamil-nadu",
+      "name": "Salem",
+      "latitude": 11.664,
+      "longitude": 78.146
+    },
+    {
+      "id": "tiruchirappalli",
+      "stateId": "tamil-nadu",
+      "name": "Tiruchirappalli",
+      "latitude": 10.79,
+      "longitude": 78.705
+    },
+    {
+      "id": "bengaluru",
+      "stateId": "karnataka",
+      "name": "Bengaluru",
+      "latitude": 12.972,
+      "longitude": 77.594
+    },
+    {
+      "id": "mysuru",
+      "stateId": "karnataka",
+      "name": "Mysuru",
+      "latitude": 12.296,
+      "longitude": 76.639
+    },
+    {
+      "id": "mangaluru",
+      "stateId": "karnataka",
+      "name": "Mangaluru",
+      "latitude": 12.914,
+      "longitude": 74.856
+    },
+    {
+      "id": "hubballi",
+      "stateId": "karnataka",
+      "name": "Hubballi",
+      "latitude": 15.365,
+      "longitude": 75.124
+    },
+    {
+      "id": "belagavi",
+      "stateId": "karnataka",
+      "name": "Belagavi",
+      "latitude": 15.85,
+      "longitude": 74.498
+    },
+    {
+      "id": "mumbai",
+      "stateId": "maharashtra",
+      "name": "Mumbai",
+      "latitude": 19.076,
+      "longitude": 72.878
+    },
+    {
+      "id": "pune",
+      "stateId": "maharashtra",
+      "name": "Pune",
+      "latitude": 18.52,
+      "longitude": 73.857
+    },
+    {
+      "id": "nagpur",
+      "stateId": "maharashtra",
+      "name": "Nagpur",
+      "latitude": 21.146,
+      "longitude": 79.088
+    },
+    {
+      "id": "nashik",
+      "stateId": "maharashtra",
+      "name": "Nashik",
+      "latitude": 19.998,
+      "longitude": 73.79
+    },
+    {
+      "id": "solapur",
+      "stateId": "maharashtra",
+      "name": "Solapur",
+      "latitude": 17.66,
+      "longitude": 75.906
+    },
+    {
+      "id": "ahmedabad",
+      "stateId": "gujarat",
+      "name": "Ahmedabad",
+      "latitude": 23.023,
+      "longitude": 72.571
+    },
+    {
+      "id": "surat",
+      "stateId": "gujarat",
+      "name": "Surat",
+      "latitude": 21.17,
+      "longitude": 72.831
+    },
+    {
+      "id": "vadodara",
+      "stateId": "gujarat",
+      "name": "Vadodara",
+      "latitude": 22.307,
+      "longitude": 73.181
+    },
+    {
+      "id": "rajkot",
+      "stateId": "gujarat",
+      "name": "Rajkot",
+      "latitude": 22.304,
+      "longitude": 70.802
+    },
+    {
+      "id": "jaipur",
+      "stateId": "rajasthan",
+      "name": "Jaipur",
+      "latitude": 26.912,
+      "longitude": 75.787
+    },
+    {
+      "id": "jodhpur",
+      "stateId": "rajasthan",
+      "name": "Jodhpur",
+      "latitude": 26.239,
+      "longitude": 73.024
+    },
+    {
+      "id": "udaipur",
+      "stateId": "rajasthan",
+      "name": "Udaipur",
+      "latitude": 24.585,
+      "longitude": 73.712
+    },
+    {
+      "id": "kota",
+      "stateId": "rajasthan",
+      "name": "Kota",
+      "latitude": 25.214,
+      "longitude": 75.865
+    },
+    {
+      "id": "bhopal",
+      "stateId": "madhya-pradesh",
+      "name": "Bhopal",
+      "latitude": 23.26,
+      "longitude": 77.413
+    },
+    {
+      "id": "indore",
+      "stateId": "madhya-pradesh",
+      "name": "Indore",
+      "latitude": 22.72,
+      "longitude": 75.858
+    },
+    {
+      "id": "gwalior",
+      "stateId": "madhya-pradesh",
+      "name": "Gwalior",
+      "latitude": 26.218,
+      "longitude": 78.183
+    },
+    {
+      "id": "jabalpur",
+      "stateId": "madhya-pradesh",
+      "name": "Jabalpur",
+      "latitude": 23.182,
+      "longitude": 79.986
+    },
+    {
+      "id": "new-delhi",
+      "stateId": "delhi",
+      "name": "New Delhi",
+      "latitude": 28.614,
+      "longitude": 77.209
+    },
+    {
+      "id": "dwarka",
+      "stateId": "delhi",
+      "name": "Dwarka",
+      "latitude": 28.592,
+      "longitude": 77.046
+    },
+    {
+      "id": "rohini",
+      "stateId": "delhi",
+      "name": "Rohini",
+      "latitude": 28.736,
+      "longitude": 77.113
+    },
+    {
+      "id": "lucknow",
+      "stateId": "uttar-pradesh",
+      "name": "Lucknow",
+      "latitude": 26.847,
+      "longitude": 80.946
+    },
+    {
+      "id": "kanpur",
+      "stateId": "uttar-pradesh",
+      "name": "Kanpur",
+      "latitude": 26.45,
+      "longitude": 80.332
+    },
+    {
+      "id": "varanasi",
+      "stateId": "uttar-pradesh",
+      "name": "Varanasi",
+      "latitude": 25.318,
+      "longitude": 82.974
+    },
+    {
+      "id": "agra",
+      "stateId": "uttar-pradesh",
+      "name": "Agra",
+      "latitude": 27.177,
+      "longitude": 78.008
+    },
+    {
+      "id": "kolkata",
+      "stateId": "west-bengal",
+      "name": "Kolkata",
+      "latitude": 22.573,
+      "longitude": 88.364
+    },
+    {
+      "id": "howrah",
+      "stateId": "west-bengal",
+      "name": "Howrah",
+      "latitude": 22.596,
+      "longitude": 88.264
+    },
+    {
+      "id": "siliguri",
+      "stateId": "west-bengal",
+      "name": "Siliguri",
+      "latitude": 26.727,
+      "longitude": 88.395
+    },
+    {
+      "id": "durgapur",
+      "stateId": "west-bengal",
+      "name": "Durgapur",
+      "latitude": 23.52,
+      "longitude": 87.312
+    },
+    {
+      "id": "thiruvananthapuram",
+      "stateId": "kerala",
+      "name": "Thiruvananthapuram",
+      "latitude": 8.524,
+      "longitude": 76.936
+    },
+    {
+      "id": "kochi",
+      "stateId": "kerala",
+      "name": "Kochi",
+      "latitude": 9.931,
+      "longitude": 76.267
+    },
+    {
+      "id": "kozhikode",
+      "stateId": "kerala",
+      "name": "Kozhikode",
+      "latitude": 11.259,
+      "longitude": 75.78
+    },
+    {
+      "id": "thrissur",
+      "stateId": "kerala",
+      "name": "Thrissur",
+      "latitude": 10.528,
+      "longitude": 76.214
+    }
+  ],
+  "ads": [
     {
       "id": "home-gold-banner",
+      "type": "image",
+      "positions": [
+        "home-banner",
+        "cities-banner",
+        "state-prices-banner",
+        "city-prices-banner",
+        "trends-banner"
+      ],
       "image": "ads/gold-banner.svg",
       "mobileImage": "ads/gold-banner-mobile.svg",
       "alt": "Daily Gold & Silver Rates: 24K, 22K, 18K and silver prices for your city. View today's rates.",
@@ -539,6 +1407,14 @@
     },
     {
       "id": "home-fuel-banner",
+      "type": "image",
+      "positions": [
+        "home-banner",
+        "cities-banner",
+        "state-prices-banner",
+        "city-prices-banner",
+        "trends-banner"
+      ],
       "image": "ads/fuel-banner.svg",
       "mobileImage": "ads/fuel-banner-mobile.svg",
       "alt": "Petrol, Diesel & LPG Prices: fuel and gas cylinder rates in your state. Check fuel rates.",
@@ -546,10 +1422,57 @@
     },
     {
       "id": "home-jobs-banner",
+      "type": "image",
+      "positions": [
+        "home-banner",
+        "cities-banner",
+        "state-prices-banner",
+        "city-prices-banner",
+        "trends-banner"
+      ],
       "image": "ads/jobs-banner.svg",
       "mobileImage": "ads/jobs-banner-mobile.svg",
       "alt": "Govt Job Notifications: UPSC, SSC and State PSC exam dates. See last dates.",
-      "categoryId": "central-govt-jobs"
+      "categoryId": "govt-jobs"
+    },
+    {
+      "id": "bullion",
+      "type": "sponsored",
+      "positions": [
+        "home-strip",
+        "search-strip",
+        "category-feed-strip"
+      ],
+      "badge": "Bullion Desk",
+      "title": "24K Gold at ₹1,30,490 / 10g Today",
+      "subtitle": "Compare IBJA & MCX live benchmarks • Zero hidden fees",
+      "categoryId": "gold-silver"
+    },
+    {
+      "id": "ev",
+      "type": "sponsored",
+      "positions": [
+        "home-strip",
+        "search-strip",
+        "category-feed-strip"
+      ],
+      "badge": "EV Mobility",
+      "title": "Compare Bajaj Chetak, TVS iQube & Ather 450X",
+      "subtitle": "Ex-showroom prices from ₹1,19,270 • Tap Vehicles icon",
+      "categoryId": "vehicle-prices"
+    },
+    {
+      "id": "panchangam",
+      "type": "sponsored",
+      "positions": [
+        "home-strip",
+        "search-strip",
+        "category-feed-strip"
+      ],
+      "badge": "Daily Panchangam",
+      "title": "Amritakalam: 11:12 AM – 12:59 PM IST",
+      "subtitle": "Agrahayana Masam • Sukla Paksha • Tap Panchangam icon",
+      "categoryId": "panchangam"
     }
   ]
 }

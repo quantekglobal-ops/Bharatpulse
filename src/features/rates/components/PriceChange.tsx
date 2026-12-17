@@ -2,6 +2,7 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
 import RemoveIcon from '@mui/icons-material/Remove'
 import { AppChip } from '@/components/common/AppChip'
+import { priceChangeStyles as styles } from '@/theme/styles'
 import { formatIndianNumber, getTrend } from '@/utils/format'
 
 const looks = {
@@ -16,16 +17,6 @@ export function PriceChange({ change }: { change: number }) {
   const text = `${sign}${formatIndianNumber(Math.abs(change))}`
 
   return (
-    <AppChip
-      icon={<Icon aria-hidden />}
-      label={text}
-      title="vs yesterday"
-      sx={{
-        fontVariantNumeric: 'tabular-nums',
-        color: color === 'text' ? 'text.secondary' : `${color}.main`,
-        bgcolor: color === 'text' ? 'action.hover' : `${color}.light`,
-        '& .MuiChip-icon': { color: 'inherit' },
-      }}
-    />
+    <AppChip icon={<Icon aria-hidden />} label={text} title="vs yesterday" sx={styles.root(color)} />
   )
 }

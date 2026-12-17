@@ -895,7 +895,7 @@
           {"Date": "2026-12-09", "Region / Benchmark": "IBJA PM Closing (Excl. GST)", "Metal": "Platinum", "Purity / Hallmark": "999 Purity", "Unit": "10 Grams", "Rate (₹)": "48050"}
         ]
       },
-      "Grocery & Rice": {
+      "Grocery": {
         "columns": ["Date", "State / City", "Category", "Commodity / Brand", "Unit", "Retail Rate (₹)"],
         "rows": [
           {"Date": "2026-12-09", "State / City": "Karnataka (State Avg)", "Category": "Rice", "Commodity / Brand": "Common / Medium Rice", "Unit": "1 Kg", "Retail Rate (₹)": "73.64"},
@@ -1240,8 +1240,8 @@
         icon: `<svg class="w-5 h-5 text-white drop-shadow-xs" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 18l1.8-4.5h4.4L11.8 18H4zm7.5 0l1.8-4.5h4.4L19.5 18h-8zM7.8 12.5L9.6 8h4.4l1.8 4.5H7.8z" /></svg>`
       },
       {
-        key: "Grocery & Rice",
-        shortLabel: "Grocery & Rice",
+        key: "Grocery",
+        shortLabel: "Grocery",
         subtitle: "Rice averages, Milk & NECC Egg prices",
         wellBg: "bg-gradient-to-br from-lime-500 via-green-600 to-emerald-600",
         cardTint: "from-lime-50/90 to-white",
@@ -1687,7 +1687,7 @@
       else if (state.activeCategory === "Top 100 Stocks") options = ["ALL", "Most Active by Volume", "Nifty 50 Large-Cap", "Nifty Next 50 & Large-Cap"];
       else if (state.activeCategory === "Chicken & Meat") options = ["ALL", "Chicken", "Mutton", "Fish"];
       else if (state.activeCategory === "Gold & Silver") options = ["ALL", "Gold", "Silver", "Platinum"];
-      else if (state.activeCategory === "Grocery & Rice") options = ["ALL", "Rice", "Dairy", "Poultry"];
+      else if (state.activeCategory === "Grocery") options = ["ALL", "Rice", "Dairy", "Poultry"];
       else if (state.activeCategory === "Vehicle Prices") options = ["ALL", "Petrol", "Electric (EV)"];
       else if (state.activeCategory === "Fuel Prices") options = ["ALL", "Petrol", "Diesel", "CNG", "Auto LPG"];
       else if (state.activeCategory === "Vegetable Prices") options = ["ALL", "Onion", "Potato", "Tomato", "Cauliflower", "Beans", "Bitter Gourd"];
@@ -2267,7 +2267,7 @@
       if (hJoined.includes("petrol") && hJoined.includes("diesel")) return "Fuel Prices";
       if (hJoined.includes("cut / variety") || hJoined.includes("broiler")) return "Chicken & Meat";
       if (hJoined.includes("purity / hallmark") || hJoined.includes("karat")) return "Gold & Silver";
-      if (hJoined.includes("commodity / brand")) return "Grocery & Rice";
+      if (hJoined.includes("commodity / brand")) return "Grocery";
       if (hJoined.includes("domestic 14.2") || hJoined.includes("commercial 19")) return "LPG & Gas";
       if (hJoined.includes("onion") && hJoined.includes("tomato")) return "Vegetable Prices";
       if (hJoined.includes("index / indicator") || hJoined.includes("closing value")) return "Stock Market";

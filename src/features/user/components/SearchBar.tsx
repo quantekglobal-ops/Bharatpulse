@@ -8,6 +8,7 @@ import { AppTextField } from '@/components/common/AppTextField'
 import { AppTooltip } from '@/components/common/AppTooltip'
 import { categories } from '@/features/user/categories'
 import { useSearchNavigation } from '@/features/user/hooks/useSearchNavigation'
+import { searchBarStyles as styles } from '@/theme/styles'
 
 export function SearchBar() {
   const { query, scope, keepsFocus, setQuery, toggleScope } = useSearchNavigation()
@@ -30,7 +31,7 @@ export function SearchBar() {
         event.preventDefault()
         inputRef.current?.blur()
       }}
-      sx={{ flex: 1, minWidth: 0 }}
+      sx={styles.root}
     >
       <AppTextField
         inputRef={inputRef}
@@ -40,12 +41,12 @@ export function SearchBar() {
         placeholder="Search fuel, gold, stocks, news…"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        slotProps={{ htmlInput: { enterKeyHint: 'search' }, input: { sx: { minHeight: 40, pr: 0.5 } } }}
-        startAdornment={<SearchIcon aria-hidden color="action" sx={{ mr: 1 }} />}
+        slotProps={{ htmlInput: { enterKeyHint: 'search' }, input: { sx: styles.input } }}
+        startAdornment={<SearchIcon aria-hidden color="action" sx={styles.icon} />}
         endAdornment={
           <>
             {query && (
-              <AppIconButton label="Clear search" size="small" onClick={clear} sx={{ p: 0.5, minWidth: 32, minHeight: 32 }}>
+              <AppIconButton label="Clear search" size="small" onClick={clear} sx={styles.clear}>
                 <CloseIcon fontSize="small" />
               </AppIconButton>
             )}
@@ -57,7 +58,7 @@ export function SearchBar() {
                   size="small"
                   variant={scope === 'all' ? 'contained' : 'outlined'}
                   onClick={toggleScope}
-                  sx={{ minWidth: 44, minHeight: 30, py: 0.25 }}
+                  sx={styles.scope}
                 >
                   {scope === 'all' ? `All ${categories.length}` : 'Tab'}
                 </AppButton>

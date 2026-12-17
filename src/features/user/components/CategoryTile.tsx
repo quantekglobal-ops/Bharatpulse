@@ -5,6 +5,8 @@ import { AppAvatar } from '@/components/common/AppAvatar'
 import { AppCard } from '@/components/common/AppCard'
 import { AppTypography } from '@/components/common/AppTypography'
 import { routes } from '@/constants/routes'
+import { categoryTileStyles as styles } from '@/theme/styles'
+import { sizes } from '@/theme/tokens'
 import type { Category } from '@/types/category'
 
 export type TileCategory = Pick<Category, 'shortLabel' | 'tone' | 'Icon'> & { slug: string }
@@ -35,43 +37,18 @@ export function CategoryTile({
   const { shortLabel, tone, Icon } = category
   const isSmall = size === 'small'
   return (
-    <AppCard component="div" sx={{ height: '100%', bgcolor: (theme) => theme.palette.tones[tone].soft }}>
-      <CardActionArea
-        component={Link}
-        to={to}
-        sx={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: compact ? 'row' : isSmall ? { xs: 'column', lg: 'row' } : 'column',
-          alignItems: 'center',
-          // Small tiles start at the top, so icons line up even if a name wraps.
-          justifyContent: isSmall ? 'flex-start' : 'center',
-          gap: isSmall ? { xs: 0.5, lg: 1 } : 1,
-          px: compact ? 1.5 : isSmall ? { xs: 0, lg: 1.5 } : 0.25,
-          py: compact || isSmall ? 1 : 1.5,
-          textAlign: compact ? 'left' : isSmall ? { xs: 'center', lg: 'left' } : 'center',
-        }}
-      >
-        <AppAvatar Icon={Icon} tone={tone} look="solid" size={isSmall ? 32 : undefined} />
+    <AppCard component="div" sx={styles.root(tone)}>
+      <CardActionArea component={Link} to={to} sx={styles.link(compact, isSmall)}>
+        <AppAvatar Icon={Icon} tone={tone} look="solid" size={isSmall ? sizes.avatar.xs : undefined} />
         <Box>
-          <AppTypography
-            variant="subtitle2"
-            component={headingLevel}
-            noWrap={compact}
-            // Four tiles across a phone only leave room for the caption size.
-            sx={{
-              typography: isSmall ? { xs: 'caption', sm: 'subtitle2' } : undefined,
-              overflowWrap: 'anywhere',
-              hyphens: 'auto',
-            }}
-          >
+          <AppTypography variant="subtitle2" component={headingLevel} noWrap={compact} sx={styles.name(isSmall)}>
             {shortLabel}
           </AppTypography>
           {/* Hidden: the caption or item count under the name.
           <AppTypography
             variant="caption"
             component="p"
-            sx={{ color: (theme) => theme.palette.tones[tone].dark }}
+            sx={styles.caption(tone)}
           >
             {caption ?? (count === undefined ? '\u00a0' : `${count} items`)}
           </AppTypography>

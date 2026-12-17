@@ -1,4 +1,4 @@
-# Bharat Pulse
+# infonow
 
 Mobile-first React app for daily prices across Indian states and cities: fuel, meat, gold,
 groceries, LPG, vegetables, property, stocks, vehicles and electronics. English, plus Telugu, Hindi,
@@ -14,6 +14,7 @@ npm run lint
 ## Sample data
 
 The app runs on sample data until `VITE_API_BASE_URL` is set (copy `.env.example` to `.env`).
+Set `VITE_CONTACT_EMAIL` there too: until it is set, Contact us cannot send messages.
 Other cities, past days and daily changes are **generated** in `src/services/mock/`. They are not real prices.
 
 An API must provide `GET /app-data`, `/rates/quotes`, `/rates/state`, `/rates/history` and `/market-rows`.
@@ -37,7 +38,7 @@ returns the same shape. All fields are described in `src/interfaces/appData.ts`.
 | `subCategories` | `categoryId` | `items` are the priced items, `liveFilter` is the Live Data filter chip |
 | `states` | – | A state needs at least one city to be shown |
 | `cities` | `stateId` | The first city of a state is its reference city |
-| `sponsoredAds` | `categoryId` | The ad opens this category |
+| `ads` | `categoryId` or `url` | Image and sponsored ads; see below |
 
 - Ids must be unique. They appear in URLs and saved settings, so avoid changing them.
 - `icon` is a name from `src/constants/categoryIcons.ts`, `color` one from `src/theme/tones.ts`.
@@ -47,6 +48,19 @@ returns the same shape. All fields are described in `src/interfaces/appData.ts`.
 - A new category works on the price screens straight away. Live Data also needs a record layout in
   `src/features/user/categories/`.
 - New names need no translation; Google translates them like the rest of the page.
+
+### Ads
+
+Each ad has a `type` and the `positions` it runs in, so one ad can appear on several screens:
+
+- `image`: a banner picture (`image`, optional `mobileImage`, `alt`). Image positions slide their banners one at a
+  time.
+- `sponsored`: a text card (`badge`, `title`, `subtitle`). Sponsored positions scroll their cards in the
+  Partner Offers & Alerts strip.
+
+The positions and the kind each shows are in `src/constants/adPositions.ts`; a position whose kind differs from the
+ad's is skipped. An ad opens `categoryId`, or else `url` in a new tab. `startDate` and `endDate` (YYYY-MM-DD,
+both optional) limit the days it runs. A position with no ads takes no space.
 
 ## Screens
 
@@ -62,18 +76,29 @@ returns the same shape. All fields are described in `src/interfaces/appData.ts`.
 | `/feed`, `/feed/:category` | Old addresses; redirect to `/search` |
 | `/favourites` | Favourites |
 | `/saved` | Old address; redirects to `/favourites` |
+| `/settings` | Settings: language, location, text size, theme, scrolling, clearing favourites |
+| `/disclaimer` | Disclaimer |
+| `/privacy-policy` | Privacy Policy. Keep it in step with what the app stores and sends. |
+| `/contact-us` | Contact us: a form that opens the visitor's email app, addressed to `VITE_CONTACT_EMAIL` |
 | `/calculator?type=…` | GST, EMI and unit conversion calculators |
 
 ## Where things live
 
-- `src/theme/` – MUI theme: all colours, fonts and component defaults
+- `src/theme/` – every style of the app. `palettes.ts` holds the colours of each theme the user can choose (Classic
+  Blue, Midnight, Twilight Gradient, Frosted Glass; add an entry to add a theme), `tokens.ts` the values all themes share (fonts, text
+  sizes, radii, sizes), `theme.ts` builds an MUI theme for each palette, and `styles/` holds each component's styles. Components pass
+  those to `sx` (`sx={styles.title}`) and contain no style values, colours or CSS of their own
 - `src/components/common/` – reusable `App*` components; `components/layout/` – `SiteHeader` (the one header of
   every screen), the page title strip and navigation
 - `src/layouts/`, `src/pages/`, `src/routes/` – page frames, screens and URLs
 - `src/features/rates/` – price screens; `src/features/user/` – live feeds, search and saved items
 - `src/features/calculator/` – calculators; the formulas are in `calculations.ts`, the units in `units.ts`
 - `src/services/` – Axios client and data services, called through TanStack Query hooks
-- `src/store/` – Redux Toolkit: language, location, date, saved items, notifications
+- `src/store/` – Redux Toolkit: language, location, date, saved items, notifications. Preferences, including the
+  chosen state and city, are saved in localStorage (`daily_rates_preferences`) and read from there at start-up
+- `src/utils/startLocation.ts` – on the first visit to the home page, before the app starts, asks the browser for
+  the position (up to 8 seconds) and saves the nearest listed city, or the first city if it cannot. It runs once; the
+  city then stays until the visitor changes it. The position is used on the device only
 - `public/data/app-data.json` – categories, sub categories, states, cities and ads; `src/constants/` reads it
 - `src/services/googleTranslate.ts` – translates the whole page with Google's website translator. The app is written
   in English and has no language files; `src/constants/languages.ts` lists the languages in the menu.

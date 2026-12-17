@@ -6,6 +6,7 @@ import { AppTypography } from '@/components/common/AppTypography'
 import { textScales } from '@/constants/textScale'
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore'
 import { setTextScale } from '@/store/preferencesSlice'
+import { textSizeControlStyles as styles } from '@/theme/styles'
 
 /** Makes the text of the whole app smaller or larger. */
 export function TextSizeControl() {
@@ -20,15 +21,7 @@ export function TextSizeControl() {
       direction="row"
       role="group"
       aria-label={`Text size: ${scale}%`}
-      sx={{
-        alignItems: 'center',
-        flexShrink: 0,
-        border: 1,
-        borderColor: 'currentcolor',
-        borderRadius: 6,
-        '& .MuiIconButton-root': { minWidth: { xs: 28, sm: 36 }, minHeight: 36, p: 0.25 },
-        '& .MuiIconButton-root.Mui-disabled': { color: 'inherit', opacity: 0.5 },
-      }}
+      sx={styles.root}
     >
       <AppIconButton label="Decrease text size" size="small" disabled={index === 0} onClick={() => step(-1)}>
         <RemoveIcon fontSize="small" />

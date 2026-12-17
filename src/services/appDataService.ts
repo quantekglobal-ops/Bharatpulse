@@ -4,7 +4,7 @@ import type { AppData } from '@/interfaces/appData'
 import { apiClient } from './apiClient'
 
 const APP_DATA_FILE = `${import.meta.env.BASE_URL}data/app-data.json`
-const lists = ['categories', 'subCategories', 'states', 'cities', 'sponsoredAds'] as const
+const lists = ['categories', 'subCategories', 'states', 'cities', 'ads'] as const
 
 let appData: AppData | undefined
 

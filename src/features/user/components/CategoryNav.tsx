@@ -7,6 +7,8 @@ import { AppAvatar } from '@/components/common/AppAvatar'
 import { AppTypography } from '@/components/common/AppTypography'
 import { routes } from '@/constants/routes'
 import { categories } from '@/features/user/categories'
+import { categoryNavStyles as styles } from '@/theme/styles'
+import { sizes } from '@/theme/tokens'
 
 /** Category links, shown in the desktop sidebar and the mobile drawer. */
 export function CategoryNav({ onNavigate }: { onNavigate?: () => void }) {
@@ -18,16 +20,16 @@ export function CategoryNav({ onNavigate }: { onNavigate?: () => void }) {
           const to = routes.searchCategory(slug)
           const isActive = pathname === to
           return (
-            <ListItem key={slug} disablePadding sx={{ mb: 0.5 }}>
+            <ListItem key={slug} disablePadding sx={styles.item}>
               <ListItemButton
                 component={Link}
                 to={to}
                 onClick={onNavigate}
                 selected={isActive}
                 aria-current={isActive ? 'page' : undefined}
-                sx={{ gap: 1.5, px: 1, py: 0.75, borderRadius: 1 }}
+                sx={styles.link}
               >
-                <AppAvatar Icon={Icon} tone={tone} size={32} />
+                <AppAvatar Icon={Icon} tone={tone} size={sizes.avatar.xs} />
                 <AppTypography variant="subtitle2" component="span">
                   {shortLabel}
                 </AppTypography>

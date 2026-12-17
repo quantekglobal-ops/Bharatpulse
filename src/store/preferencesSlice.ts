@@ -6,6 +6,8 @@ import type { Language } from '@/constants/languages'
 import { findCity, findState, states } from '@/constants/locations'
 import { DEFAULT_TEXT_SCALE, isTextScale } from '@/constants/textScale'
 import type { TextScale } from '@/constants/textScale'
+import { readStoredThemeName } from '@/theme/palettes'
+import type { ThemeName } from '@/theme/palettes'
 import { readStorage } from './storage'
 
 interface PreferencesState {
@@ -15,6 +17,8 @@ interface PreferencesState {
   cityId: string | null
   date: string
   textScale: TextScale
+  /** The colour theme the user chose. */
+  themeName: ThemeName
   /** The page scrolls by itself until the user pauses it. */
   autoScroll: boolean
 }
@@ -40,6 +44,7 @@ function readPreferences(): PreferencesState {
     cityId: place?.state.id === state.id ? place.city.id : null,
     date: LATEST_DATE,
     textScale: isTextScale(stored.textScale) ? stored.textScale : DEFAULT_TEXT_SCALE,
+    themeName: readStoredThemeName(),
     autoScroll: typeof stored.autoScroll === 'boolean' ? stored.autoScroll : !prefersReducedMotion(),
   }
 }
@@ -61,11 +66,14 @@ const preferencesSlice = createSlice({
     setTextScale(state, action: PayloadAction<TextScale>) {
       state.textScale = action.payload
     },
+    setThemeName(state, action: PayloadAction<ThemeName>) {
+      state.themeName = action.payload
+    },
     setAutoScroll(state, action: PayloadAction<boolean>) {
       state.autoScroll = action.payload
     },
   },
 })
 
-export const { setLanguage, setLocation, setDate, setTextScale, setAutoScroll } = preferencesSlice.actions
+export const { setLanguage, setLocation, setDate, setTextScale, setThemeName, setAutoScroll } = preferencesSlice.actions
 export default preferencesSlice.reducer

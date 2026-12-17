@@ -3,6 +3,7 @@ import Stack from '@mui/material/Stack'
 import type { ReactNode } from 'react'
 import { AppChip } from '@/components/common/AppChip'
 import { AppTypography } from '@/components/common/AppTypography'
+import { feedHeaderStyles as styles } from '@/theme/styles'
 
 interface FeedHeaderProps {
   icon: ReactNode
@@ -15,20 +16,16 @@ interface FeedHeaderProps {
 
 export function FeedHeader({ icon, title, subtitle, count, actions }: FeedHeaderProps) {
   return (
-    <Stack
-      direction="row"
-      spacing={1.5}
-      sx={{ alignItems: 'center', p: 2, borderBottom: 1, borderColor: 'divider' }}
-    >
+    <Stack direction="row" spacing={1.5} sx={styles.root}>
       {icon}
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 1 }}>
-          <AppTypography variant="h6" component="h2" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+      <Box sx={styles.body}>
+        <Stack direction="row" sx={styles.titleRow}>
+          <AppTypography variant="h6" component="h2" sx={styles.title}>
             {title}
           </AppTypography>
           {count !== undefined && <AppChip label={count} tone="blue" />}
         </Stack>
-        <AppTypography variant="caption" component="p" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+        <AppTypography variant="caption" component="p" color="text.secondary" sx={styles.subtitle}>
           {subtitle}
         </AppTypography>
       </Box>

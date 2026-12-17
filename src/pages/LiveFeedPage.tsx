@@ -5,7 +5,7 @@ import { categories } from '@/features/user/categories'
 import { CategoryGrid } from '@/features/user/components/CategoryGrid'
 import { CombinedFeed } from '@/features/user/components/CombinedFeed'
 import { DataGate } from '@/features/user/components/DataGate'
-import { OfferStrip } from '@/features/user/components/OfferStrip'
+import { AdSlot } from '@/features/user/components/AdSlot'
 import { useSearchQuery } from '@/features/user/hooks/useSearchQuery'
 
 /** Records of every category, or the search results among them. */
@@ -21,7 +21,7 @@ export default function LiveFeedPage() {
             {!query && (
               <>
                 <CategoryGrid rows={rows} />
-                <OfferStrip />
+                <AdSlot position="search-strip" />
               </>
             )}
             <CombinedFeed

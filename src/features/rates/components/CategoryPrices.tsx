@@ -4,6 +4,7 @@ import { groupsIn, productsIn } from '@/constants/products'
 import { categoryDetailPath } from '@/constants/routes'
 import { FeedSectionHeader } from '@/features/user/components/FeedSectionHeader'
 import type { City, RateCategory, RateQuote, State } from '@/interfaces/rates'
+import { categoryPricesStyles as styles } from '@/theme/styles'
 import { pricedItems } from '../pricedItems'
 import { SubCategoryPrices } from './SubCategoryPrices'
 
@@ -33,7 +34,7 @@ export function CategoryPrices({ category, state, city, quotes }: CategoryPrices
         count={items.length}
         to={categoryDetailPath(category, state, city)}
       />
-      <Stack spacing={1.5} sx={{ px: { xs: 1.75, md: 2 }, py: 1.75 }}>
+      <Stack spacing={1.5} sx={styles.list}>
         {hasHeadings ? (
           groups.map((group) => (
             <SubCategoryPrices

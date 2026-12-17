@@ -17,9 +17,8 @@ export type CategorySlug =
   | 'vehicle-prices'
   | 'panchangam'
   | 'loans-forex'
-  | 'central-govt-jobs'
-  | 'state-govt-jobs'
-  | 'top-100-stocks'
+  | 'govt-jobs'
+  | 'govt-schemes'
 
 /** Any record: a stable id plus string fields. */
 export type RecordRow = { id: string } & Record<string, string>
@@ -56,6 +55,9 @@ export type RecordLayout<Row = RecordRow> =
   | { Card: ComponentType<RecordCardProps<Row>>; heading?: undefined }
   | { Card?: undefined; heading: (row: Row) => { eyebrow: string; title: string } }
 
+/** Tools, such as a converter, shown in place of the records while their filter option is chosen. */
+export type CategoryPanels = Partial<Record<string, ComponentType>>
+
 export type Category<Row = RecordRow> = RecordLayout<Row> & {
   slug: CategorySlug
   title: string
@@ -64,5 +66,6 @@ export type Category<Row = RecordRow> = RecordLayout<Row> & {
   tone: ToneName
   columns: Column<Row>[]
   filter?: CategoryFilter<Row>
+  panels?: CategoryPanels
   Icon: SvgIconComponent
 }

@@ -17,8 +17,11 @@ const savedItemsSlice = createSlice({
     toggleSavedItem(state, { payload: id }: PayloadAction<string>) {
       return state.includes(id) ? state.filter((saved) => saved !== id) : [...state, id]
     },
+    clearSavedItems() {
+      return []
+    },
   },
 })
 
-export const { toggleSavedItem } = savedItemsSlice.actions
+export const { toggleSavedItem, clearSavedItems } = savedItemsSlice.actions
 export default savedItemsSlice.reducer

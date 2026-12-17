@@ -11,13 +11,10 @@ import { AppLoader } from '@/components/common/AppLoader'
 import { activeNavItem } from '@/components/layout/navItems'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Ticker } from '@/components/layout/Ticker'
-import { FEED_TOOLBAR_HEIGHT, SITE_HEADER_HEIGHT } from '@/constants/layout'
 import { routes } from '@/constants/routes'
 import { CategoryNav } from '@/features/user/components/CategoryNav'
 import { Toolbar } from '@/features/user/components/Toolbar'
-
-/** Space above the side menu: the header and the search bar. */
-const SIDEBAR_TOP = SITE_HEADER_HEIGHT + FEED_TOOLBAR_HEIGHT
+import { feedLayoutStyles as styles } from '@/theme/styles'
 
 /** Adds search, the news ticker and category links around the detailed feeds. */
 export default function FeedLayout() {
@@ -37,7 +34,7 @@ export default function FeedLayout() {
         // The search bar below has it.
         scrollControl={false}
         actions={
-          <Box sx={{ display: { lg: 'none' } }}>
+          <Box sx={styles.categoriesButton}>
             <AppIconButton label="Categories" edge="end" onClick={() => setMenuOpen(true)}>
               <CategoryIcon />
             </AppIconButton>
@@ -47,26 +44,13 @@ export default function FeedLayout() {
       <Ticker />
       <Toolbar />
       <Container>
-        <Stack direction="row" sx={{ gap: 3 }}>
-          <Box
-            component="aside"
-            sx={{
-              display: { xs: 'none', lg: 'block' },
-              position: 'sticky',
-              top: SIDEBAR_TOP,
-              width: 256,
-              flexShrink: 0,
-              alignSelf: 'flex-start',
-              maxHeight: `calc(100dvh - ${SIDEBAR_TOP}px)`,
-              overflowY: 'auto',
-              py: 3,
-            }}
-          >
-            <AppCard component="div" sx={{ p: 1 }}>
+        <Stack direction="row" sx={styles.columns}>
+          <Box component="aside" sx={styles.sidebar}>
+            <AppCard component="div" sx={styles.sidebarCard}>
               <CategoryNav />
             </AppCard>
           </Box>
-          <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Box sx={styles.content}>
             <Suspense fallback={<AppLoader />}>
               <Outlet />
             </Suspense>

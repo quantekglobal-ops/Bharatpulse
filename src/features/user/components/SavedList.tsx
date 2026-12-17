@@ -5,6 +5,7 @@ import { AppTypography } from '@/components/common/AppTypography'
 import { EmptyState } from '@/components/common/EmptyState'
 import { routes } from '@/constants/routes'
 import { categories } from '@/features/user/categories'
+import { savedListStyles as styles } from '@/theme/styles'
 import type { MarketRows } from '@/types/category'
 import { RecordCard } from './RecordCard'
 
@@ -36,7 +37,7 @@ export function SavedList({ rows, savedIds }: SavedListProps) {
     <Grid container component="ul" spacing={1.5}>
       {items.map(({ category, row }) => (
         <Grid key={row.id} component="li" size={{ xs: 12, md: 6, lg: 4 }}>
-          <AppTypography variant="caption" component="p" color="primary.main" sx={{ mb: 0.5 }}>
+          <AppTypography variant="caption" component="p" color="primary.main" sx={styles.category}>
             {category.title}
           </AppTypography>
           <AppCard component="div">

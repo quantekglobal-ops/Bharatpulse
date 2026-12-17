@@ -15,8 +15,8 @@ store.subscribe(() => {
   const next = store.getState()
   if (next.savedItems !== previous.savedItems) writeStorage(SAVED_ITEMS_KEY, next.savedItems)
   if (next.preferences !== previous.preferences) {
-    const { language, stateId, cityId, textScale, autoScroll } = next.preferences
-    writeStorage(PREFERENCES_KEY, { language, stateId, cityId, textScale, autoScroll })
+    const { language, stateId, cityId, textScale, themeName, autoScroll } = next.preferences
+    writeStorage(PREFERENCES_KEY, { language, stateId, cityId, textScale, themeName, autoScroll })
   }
   previous = next
 })

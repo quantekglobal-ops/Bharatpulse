@@ -9,6 +9,8 @@ import { AppTypography } from '@/components/common/AppTypography'
 import { productsIn } from '@/constants/products'
 import { categoryDetailPath } from '@/constants/routes'
 import type { City, RateCategory, RateQuote, State } from '@/interfaces/rates'
+import { categorySummaryCardStyles as styles } from '@/theme/styles'
+import { sizes } from '@/theme/tokens'
 import { formatPrice } from '@/utils/format'
 import { pricedItems } from '../pricedItems'
 
@@ -26,18 +28,18 @@ export function CategorySummaryCard({ category, state, city, quotes }: CategoryS
   const { slug, title, Icon, tone } = category
   return (
     <AppCard component="div">
-      <CardActionArea component={Link} to={categoryDetailPath(category, state, city)} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5 }}>
-        <AppAvatar Icon={Icon} tone={tone} size={52} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+      <CardActionArea component={Link} to={categoryDetailPath(category, state, city)} sx={styles.link}>
+        <AppAvatar Icon={Icon} tone={tone} size={sizes.avatar.lg} />
+        <Box sx={styles.body}>
           <AppTypography variant="subtitle1" component="h2">
             {title}
           </AppTypography>
           {pricedItems(productsIn(slug).slice(0, 2), quotes).map(({ product: { id, name, unit }, quote }) => (
-            <Stack key={id} direction="row" spacing={1} sx={{ justifyContent: 'space-between' }}>
+            <Stack key={id} direction="row" spacing={1} sx={styles.row}>
               <AppTypography variant="body2" color="text.secondary">
                 {name}
               </AppTypography>
-              <AppTypography variant="subtitle2" sx={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+              <AppTypography variant="subtitle2" sx={styles.price}>
                 {formatPrice(quote.price, unit)}
               </AppTypography>
             </Stack>

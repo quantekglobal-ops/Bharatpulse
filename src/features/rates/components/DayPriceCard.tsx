@@ -1,5 +1,6 @@
 import { AppCard } from '@/components/common/AppCard'
 import { AppTypography } from '@/components/common/AppTypography'
+import { dayPriceCardStyles as styles } from '@/theme/styles'
 
 interface DayPriceCardProps {
   label: string
@@ -9,7 +10,7 @@ interface DayPriceCardProps {
 
 export function DayPriceCard({ label, price, color }: DayPriceCardProps) {
   return (
-    <AppCard component="div" sx={{ p: 2, textAlign: 'center', bgcolor: `${color}.light`, height: '100%' }}>
+    <AppCard component="div" sx={styles.root(color)}>
       <AppTypography variant="subtitle2" color={`${color}.main`}>
         {label}
       </AppTypography>

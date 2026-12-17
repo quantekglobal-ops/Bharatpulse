@@ -6,10 +6,9 @@ import { vegetablePricesRows } from './vegetablePrices'
 import { stockMarketRows } from './stockMarket'
 import { vehiclePricesRows } from './vehiclePrices'
 import { panchangamRows } from './panchangam'
-import { topStocksRows } from './topStocks'
 import { loansForexRows } from './loansForex'
-import { centralGovtJobsRows } from './centralGovtJobs'
-import { stateGovtJobsRows } from './stateGovtJobs'
+import { govtJobsRows } from './govtJobs'
+import { govtSchemesRows } from './govtSchemes'
 import type { CategorySlug, NewsSlug, RecordRow } from '@/types/category'
 
 /** Mock rows of every category except the news ones, which come from public/data/news.json. */
@@ -22,8 +21,7 @@ export const marketData: Record<Exclude<CategorySlug, NewsSlug>, RecordRow[]> = 
   'stock-market': stockMarketRows,
   'vehicle-prices': vehiclePricesRows,
   panchangam: panchangamRows,
-  'top-100-stocks': topStocksRows,
   'loans-forex': loansForexRows,
-  'central-govt-jobs': centralGovtJobsRows,
-  'state-govt-jobs': stateGovtJobsRows,
+  'govt-jobs': govtJobsRows,
+  'govt-schemes': govtSchemesRows,
 }

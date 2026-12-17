@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import type { ReactNode } from 'react'
+import { asideLayoutStyles as styles } from '@/theme/styles'
 
 interface AsideLayoutProps {
   /** Above the main content on phones, top of the side column on desktops. */
@@ -13,21 +14,10 @@ interface AsideLayoutProps {
 /** One column on phones and tablets; main content with a side column on desktops. */
 export function AsideLayout({ top, bottom, children }: AsideLayoutProps) {
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gap: 2,
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(0, 1fr)' },
-        gridTemplateRows: { lg: 'auto 1fr' },
-        gridTemplateAreas: {
-          xs: '"top" "main" "bottom"',
-          lg: top ? '"main top" "main bottom"' : '"main bottom" "main bottom"',
-        },
-      }}
-    >
-      {top && <Box sx={{ gridArea: 'top' }}>{top}</Box>}
-      <Box sx={{ gridArea: 'main' }}>{children}</Box>
-      {bottom && <Box sx={{ gridArea: 'bottom', display: 'flex', flexDirection: 'column', gap: 2 }}>{bottom}</Box>}
+    <Box sx={styles.root(Boolean(top))}>
+      {top && <Box sx={styles.top}>{top}</Box>}
+      <Box sx={styles.main}>{children}</Box>
+      {bottom && <Box sx={styles.bottom}>{bottom}</Box>}
     </Box>
   )
 }

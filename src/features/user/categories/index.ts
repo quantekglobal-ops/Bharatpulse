@@ -7,10 +7,9 @@ import { vegetablePrices } from './vegetable-prices'
 import { stockMarket } from './stock-market'
 import { vehiclePrices } from './vehicle-prices'
 import { panchangam } from './panchangam'
-import { topStocks } from './top-100-stocks'
 import { loansForex } from './loans-forex'
-import { centralGovtJobs } from './central-govt-jobs'
-import { stateGovtJobs } from './state-govt-jobs'
+import { govtJobs } from './govt-jobs'
+import { govtSchemes } from './govt-schemes'
 import { newsCategories } from './news'
 
 const layouts = [
@@ -22,11 +21,10 @@ const layouts = [
   stockMarket,
   vehiclePrices,
   panchangam,
-  topStocks,
   loansForex,
   ...newsCategories,
-  centralGovtJobs,
-  stateGovtJobs,
+  govtJobs,
+  govtSchemes,
 ]
 
 /** The Live Data categories listed in the app data, in its order. */

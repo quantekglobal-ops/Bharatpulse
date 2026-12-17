@@ -6,6 +6,7 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import type { ReactNode } from 'react'
+import { appTableStyles as styles } from '@/theme/styles'
 
 export interface AppTableColumn<Row> {
   id: string
@@ -46,20 +47,9 @@ export function AppTable<Row>({
         </TableHead>
         <TableBody>
           {rows.map((row) => (
-            <TableRow
-              key={getRowKey(row)}
-              hover
-              sx={{
-                '&:last-of-type td': { border: 0 },
-                ...(isHighlighted?.(row) && { bgcolor: 'secondary.light' }),
-              }}
-            >
+            <TableRow key={getRowKey(row)} hover sx={styles.row(isHighlighted?.(row) ?? false)}>
               {columns.map((column) => (
-                <TableCell
-                  key={column.id}
-                  align={column.align}
-                  sx={column.wrap ? { minWidth: 288 } : undefined}
-                >
+                <TableCell key={column.id} align={column.align} sx={column.wrap ? styles.wrapCell : undefined}>
                   {column.render(row)}
                 </TableCell>
               ))}

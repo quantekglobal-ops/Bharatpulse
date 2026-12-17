@@ -6,6 +6,7 @@ import CalculateIcon from '@mui/icons-material/Calculate'
 import CategoryIcon from '@mui/icons-material/Category'
 import CelebrationIcon from '@mui/icons-material/Celebration'
 import CheckroomIcon from '@mui/icons-material/Checkroom'
+import CommuteIcon from '@mui/icons-material/Commute'
 import ConstructionIcon from '@mui/icons-material/Construction'
 import DevicesIcon from '@mui/icons-material/Devices'
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus'
@@ -20,6 +21,7 @@ import LocalPharmacyIcon from '@mui/icons-material/LocalPharmacy'
 import LocationCityIcon from '@mui/icons-material/LocationCity'
 import MovieIcon from '@mui/icons-material/Movie'
 import NewspaperIcon from '@mui/icons-material/Newspaper'
+import PercentIcon from '@mui/icons-material/Percent'
 import PropaneTankIcon from '@mui/icons-material/PropaneTank'
 import RestaurantIcon from '@mui/icons-material/Restaurant'
 import SchoolIcon from '@mui/icons-material/School'
@@ -28,10 +30,12 @@ import SportsCricketIcon from '@mui/icons-material/SportsCricket'
 import AssuredWorkloadIcon from '@mui/icons-material/AssuredWorkload'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler'
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism'
 import WaterDropIcon from '@mui/icons-material/WaterDrop'
 import WbCloudyIcon from '@mui/icons-material/WbCloudy'
 import WbSunnyIcon from '@mui/icons-material/WbSunny'
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium'
+import { DrumstickIcon } from '@/components/icons/DrumstickIcon'
 import { tones } from '@/theme/tones'
 import type { ToneName } from '@/theme/tones'
 
@@ -44,10 +48,12 @@ const categoryIcons: Record<string, SvgIconComponent> = {
   Calculate: CalculateIcon,
   Celebration: CelebrationIcon,
   Checkroom: CheckroomIcon,
+  Commute: CommuteIcon,
   Construction: ConstructionIcon,
   Devices: DevicesIcon,
   DirectionsBus: DirectionsBusIcon,
   DirectionsCar: DirectionsCarIcon,
+  Drumstick: DrumstickIcon,
   Flight: FlightIcon,
   Grass: GrassIcon,
   HomeWork: HomeWorkIcon,
@@ -58,6 +64,7 @@ const categoryIcons: Record<string, SvgIconComponent> = {
   LocationCity: LocationCityIcon,
   Movie: MovieIcon,
   Newspaper: NewspaperIcon,
+  Percent: PercentIcon,
   PropaneTank: PropaneTankIcon,
   Restaurant: RestaurantIcon,
   School: SchoolIcon,
@@ -65,6 +72,7 @@ const categoryIcons: Record<string, SvgIconComponent> = {
   SportsCricket: SportsCricketIcon,
   TrendingUp: TrendingUpIcon,
   TwoWheeler: TwoWheelerIcon,
+  VolunteerActivism: VolunteerActivismIcon,
   WaterDrop: WaterDropIcon,
   WbCloudy: WbCloudyIcon,
   WbSunny: WbSunnyIcon,

@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack'
 import { AppChip } from '@/components/common/AppChip'
+import { choiceChipsStyles as styles } from '@/theme/styles'
 
 interface ChoiceChipsProps<Value extends string> {
   /** Accessible name of the group. */
@@ -12,7 +13,7 @@ interface ChoiceChipsProps<Value extends string> {
 /** A row of chips of which one is chosen. */
 export function ChoiceChips<Value extends string>({ label, value, options, onChange }: ChoiceChipsProps<Value>) {
   return (
-    <Stack direction="row" role="group" aria-label={label} sx={{ flexWrap: 'wrap', gap: 1 }}>
+    <Stack direction="row" role="group" aria-label={label} sx={styles.root}>
       {options.map((option) => (
         <AppChip
           key={option.value}

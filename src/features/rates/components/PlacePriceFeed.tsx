@@ -7,6 +7,7 @@ import { QueryState } from '@/components/common/QueryState'
 import { rateCategories } from '@/constants/rateCategories'
 import { FeedHeader } from '@/features/user/components/FeedHeader'
 import type { City, State } from '@/interfaces/rates'
+import { placePriceFeedStyles as styles } from '@/theme/styles'
 import { useQuotes } from '../hooks/useRates'
 import { CategoryPrices } from './CategoryPrices'
 import { UpdatedBar } from './UpdatedBar'
@@ -26,8 +27,7 @@ export function PlacePriceFeed({ state, city, date, actions }: PlacePriceFeedPro
   const title = city ? `${state.name}, ${city.name}` : state.name
 
   return (
-    // The minimum height keeps the scroll position while another place loads.
-    <AppCard aria-label={title} sx={{ minHeight: '100dvh' }}>
+    <AppCard aria-label={title} sx={styles.root}>
       <FeedHeader
         icon={<AppAvatar Icon={LocationCityIcon} tone="blue" />}
         title={title}
@@ -38,27 +38,12 @@ export function PlacePriceFeed({ state, city, date, actions }: PlacePriceFeedPro
       <QueryState query={query}>
         {({ quotes, updatedAt }) => (
           <>
-            {/* Two columns of bordered categories on desktops, one plain list elsewhere. */}
-            <Box
-              sx={{
-                columnCount: { lg: 2 },
-                columnGap: 2,
-                p: { lg: 2 },
-                '& > section': {
-                  breakInside: 'avoid',
-                  mb: { lg: 2 },
-                  border: { lg: 1 },
-                  borderColor: { lg: 'divider' },
-                  borderRadius: { lg: 1 },
-                  overflow: 'hidden',
-                },
-              }}
-            >
+            <Box sx={styles.categories}>
               {rateCategories.map((category) => (
                 <CategoryPrices key={category.slug} category={category} state={state} city={city} quotes={quotes} />
               ))}
             </Box>
-            <Box sx={{ px: 2, pb: 2 }}>
+            <Box sx={styles.footer}>
               <UpdatedBar updatedAt={updatedAt} query={query} />
             </Box>
           </>

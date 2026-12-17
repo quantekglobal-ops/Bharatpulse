@@ -4,6 +4,7 @@ import Card from '@mui/material/Card'
 import type { SxProps, Theme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useRef, useState } from 'react'
+import { appImageCarouselStyles as styles } from '@/theme/styles'
 import { AppImageAd } from './AppImageAd'
 import type { AppImageAdProps } from './AppImageAd'
 
@@ -64,15 +65,9 @@ export function AppImageCarousel({ items, label, interval = 5000, height, sx }: 
         swipeStart.current = null
         if (Math.abs(distance) > SWIPE_DISTANCE) go(distance < 0 ? 1 : -1)
       }}
-      sx={[{ position: 'relative', overflow: 'hidden' }, ...(Array.isArray(sx) ? sx : [sx])]}
+      sx={[styles.root, ...(Array.isArray(sx) ? sx : [sx])]}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          transform: `translateX(-${current * 100}%)`,
-          transition: reduceMotion ? 'none' : 'transform 0.5s ease',
-        }}
-      >
+      <Box sx={styles.track(current, reduceMotion)}>
         {items.map(({ id, ...item }, index) => (
           <Box
             key={id}
@@ -81,43 +76,23 @@ export function AppImageCarousel({ items, label, interval = 5000, height, sx }: 
             aria-label={`${index + 1} of ${count}`}
             // Only the image in view can be reached.
             inert={index !== current}
-            sx={{ flex: '0 0 100%', minWidth: 0 }}
+            sx={styles.slide}
           >
-            <AppImageAd {...item} loading="eager" height={height} sx={{ borderRadius: 0, boxShadow: 'none', border: 0 }} />
+            <AppImageAd {...item} loading="eager" height={height} sx={styles.slideAd} />
           </Box>
         ))}
       </Box>
       {count > 1 && (
-        <Box
-          sx={{
-            // Bottom right, clear of the message in the middle of the image.
-            position: 'absolute',
-            right: { xs: 2, sm: 8 },
-            bottom: 0,
-            display: 'flex',
-          }}
-        >
+        <Box sx={styles.dots}>
           {items.map(({ id }, index) => (
             <ButtonBase
               key={id}
               aria-label={`Show ad ${index + 1} of ${count}`}
               aria-current={index === current ? 'true' : undefined}
               onClick={() => setActive(index)}
-              // A 24px target around a small dot.
-              sx={{ width: 24, height: 20, borderRadius: '50%' }}
+              sx={styles.dotButton}
             >
-              <Box
-                component="span"
-                sx={{
-                  width: index === current ? 18 : 8,
-                  height: 8,
-                  borderRadius: 4,
-                  bgcolor: index === current ? 'secondary.main' : 'common.white',
-                  opacity: index === current ? 1 : 0.7,
-                  boxShadow: 1,
-                  transition: reduceMotion ? 'none' : 'width 0.3s ease',
-                }}
-              />
+              <Box component="span" sx={styles.dot(index === current, reduceMotion)} />
             </ButtonBase>
           ))}
         </Box>

@@ -8,6 +8,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { AppIconButton } from '@/components/common/AppIconButton'
 import { AppTypography } from '@/components/common/AppTypography'
 import { ScrollControl } from '@/components/layout/ScrollControl'
+import { pageHeaderStyles as styles } from '@/theme/styles'
 
 interface PageHeaderProps {
   title: string
@@ -18,7 +19,10 @@ interface PageHeaderProps {
   backTo?: string
   actions?: ReactNode
   children?: ReactNode
-  /** Shows the page scrolling button at the end of the title row. Turn off where the page has it elsewhere. */
+  /**
+   * Shows the page scrolling button: after `children` when there are any, otherwise at the end of the title row.
+   * Turn off where the page has it elsewhere.
+   */
   scrollControl?: boolean
 }
 
@@ -37,54 +41,35 @@ export function PageHeader({
   const goBack = () => (key === 'default' ? navigate(backTo!) : navigate(-1))
 
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        overflow: 'hidden',
-        color: 'primary.contrastText',
-        background: (theme) => theme.palette.gradients.header,
-        borderBottom: 2,
-        borderColor: 'secondary.main',
-      }}
-    >
-      {Decoration && (
-        <Decoration
-          aria-hidden
-          sx={{ position: 'absolute', right: { xs: 48, md: children ? '52%' : '8%' }, bottom: -16, fontSize: 72, opacity: 0.14 }}
-        />
-      )}
-      <Container
-        sx={{
-          position: 'relative',
-          display: { md: 'flex' },
-          alignItems: 'center',
-          columnGap: 4,
-          py: children ? 1 : 0,
-        }}
-      >
-        <Stack direction="row" spacing={1} sx={{ flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center' }}>
+    <Box sx={styles.root}>
+      {Decoration && <Decoration aria-hidden sx={styles.decoration(Boolean(children))} />}
+      <Container sx={styles.content(Boolean(children))}>
+        <Stack direction="row" spacing={1} sx={styles.titleRow}>
           {backTo && (
             <AppIconButton label="Back" edge="start" onClick={goBack}>
               <ArrowBackIcon />
             </AppIconButton>
           )}
-          <Stack
-            direction="row"
-            sx={{ flex: 1, minWidth: 0, flexWrap: 'wrap', alignItems: 'baseline', columnGap: 1.5, py: 0.5 }}
-          >
-            <AppTypography variant="h5" component="h1" sx={{ overflowWrap: 'anywhere' }}>
+          <Stack direction="row" sx={styles.titles}>
+            <AppTypography variant="h5" component="h1" sx={styles.title}>
               {title}
             </AppTypography>
             {subtitle && (
-              <AppTypography variant="body2" sx={{ opacity: 0.9 }}>
+              <AppTypography variant="body2" sx={styles.subtitle}>
                 {subtitle}
               </AppTypography>
             )}
           </Stack>
           {actions}
-          {scrollControl && <ScrollControl inline />}
+          {scrollControl && !children && <ScrollControl inline />}
         </Stack>
-        {children && <Box sx={{ mt: { xs: 0.5, md: 0 }, width: { md: '45%' } }}>{children}</Box>}
+        {/* With controls such as drop-downs, the scrolling button comes right after them. */}
+        {children && (
+          <Box sx={styles.extra}>
+            <Box sx={styles.extraContent}>{children}</Box>
+            {scrollControl && <ScrollControl inline />}
+          </Box>
+        )}
       </Container>
     </Box>
   )

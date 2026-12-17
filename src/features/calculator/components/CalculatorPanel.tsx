@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { AppCard } from '@/components/common/AppCard'
 import { AppStatTile } from '@/components/common/AppStatTile'
 import { AppTypography } from '@/components/common/AppTypography'
+import { calculatorPanelStyles as styles } from '@/theme/styles'
 
 interface CalculatorPanelProps {
   title: string
@@ -22,25 +23,25 @@ export function CalculatorPanel({ title, children, resultLabel, result, details 
   return (
     <Grid container spacing={2}>
       <Grid size={{ xs: 12, md: 6 }}>
-        <AppCard aria-label={title} sx={{ p: 2, height: '100%' }}>
-          <AppTypography variant="h6" component="h2" sx={{ mb: 2 }}>
+        <AppCard aria-label={title} sx={styles.inputs}>
+          <AppTypography variant="h6" component="h2" sx={styles.title}>
             {title}
           </AppTypography>
           <Stack spacing={2}>{children}</Stack>
         </AppCard>
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
-        <AppCard aria-label={resultLabel} sx={{ p: 2, height: '100%', bgcolor: 'primary.light' }}>
+        <AppCard aria-label={resultLabel} sx={styles.result}>
           <Box aria-live="polite">
             <AppTypography variant="subtitle1" component="h2">
               {resultLabel}
             </AppTypography>
-            <AppTypography variant="h3" component="p" color="primary.main" sx={{ overflowWrap: 'anywhere' }}>
+            <AppTypography variant="h3" component="p" color="primary.main" sx={styles.value}>
               {result ?? '—'}
             </AppTypography>
           </Box>
           {details.length > 0 && (
-            <Grid container component="dl" spacing={1} sx={{ m: 0, mt: 2 }}>
+            <Grid container component="dl" spacing={1} sx={styles.details}>
               {details.map(({ label, value }) => (
                 <Grid key={label} size={6}>
                   <AppStatTile label={label}>{value}</AppStatTile>
@@ -49,7 +50,7 @@ export function CalculatorPanel({ title, children, resultLabel, result, details 
             </Grid>
           )}
           {note && (
-            <AppTypography variant="caption" component="p" color="text.secondary" sx={{ mt: 2 }}>
+            <AppTypography variant="caption" component="p" color="text.secondary" sx={styles.note}>
               {note}
             </AppTypography>
           )}

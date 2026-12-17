@@ -21,8 +21,9 @@ import { PriceTable } from '@/features/rates/components/PriceTable'
 import { useCurrentPlace } from '@/features/rates/hooks/useCurrentPlace'
 import { useHistory, useQuotes } from '@/features/rates/hooks/useRates'
 import { pricedItems } from '@/features/rates/pricedItems'
-import { FeaturedAds } from '@/features/user/components/FeaturedAds'
+import { AdSlot } from '@/features/user/components/AdSlot'
 import type { City, Product, RateCategory, State } from '@/interfaces/rates'
+import { trendsPageStyles as styles } from '@/theme/styles'
 import { formatPrice } from '@/utils/format'
 import NotFoundPage from './NotFoundPage'
 
@@ -83,7 +84,7 @@ function Trends({ category, state, city }: TrendsProps) {
         </Grid>
       </PageHeader>
       <PageContainer>
-        <FeaturedAds wide />
+        <AdSlot position="trends-banner" />
         <AppTabs
           label="Period"
           value={range}
@@ -98,10 +99,10 @@ function Trends({ category, state, city }: TrendsProps) {
                 const previous = points[points.length - 2]
                 return (
                   <Stack spacing={2}>
-                    <AppCard aria-label="Price trend" sx={{ p: 2 }}>
-                      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1 }}>
+                    <AppCard aria-label="Price trend" sx={styles.chartCard}>
+                      <Stack direction="row" spacing={1.5} sx={styles.chartHeader}>
                         <AppAvatar Icon={category.Icon} tone={category.tone} />
-                        <AppTypography variant="h6" component="h2" sx={{ flex: 1 }}>
+                        <AppTypography variant="h6" component="h2" sx={styles.title}>
                           {productName}
                         </AppTypography>
                         <AppTypography variant="h5" component="p" color="success.main">
@@ -129,7 +130,7 @@ function Trends({ category, state, city }: TrendsProps) {
           </Grid>
           <Grid size={{ xs: 12, lg: 5 }}>
             <AppCard>
-              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', p: 2 }}>
+              <Stack direction="row" spacing={1.5} sx={styles.detailsHeader}>
                 <BalanceIcon aria-hidden color="secondary" />
                 <AppTypography variant="h6" component="h2">
                   Price details

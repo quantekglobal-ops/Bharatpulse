@@ -1,6 +1,8 @@
 import { useTheme } from '@mui/material/styles'
 import { LineChart } from '@mui/x-charts/LineChart'
 import type { Product, RatePoint } from '@/interfaces/rates'
+import { priceChartStyles as styles } from '@/theme/styles'
+import { sizes } from '@/theme/tokens'
 import { formatShortDate } from '@/utils/date'
 import { formatIndianNumber, formatPrice } from '@/utils/format'
 
@@ -22,11 +24,11 @@ export function PriceChart({ label, product, points }: PriceChartProps) {
   return (
     <LineChart
       aria-label={label}
-      height={280}
+      height={sizes.chart.height}
       hideLegend
       colors={[theme.palette.success.main]}
       grid={{ horizontal: true, vertical: points.length <= MAX_MARKED_POINTS }}
-      margin={{ left: 4, right: 24, top: 16, bottom: 4 }}
+      margin={sizes.chart.margin}
       xAxis={[
         {
           scaleType: 'point',
@@ -38,7 +40,7 @@ export function PriceChart({ label, product, points }: PriceChartProps) {
         {
           min: low - padding,
           max: high + padding,
-          width: 72,
+          width: sizes.chart.axisWidth,
           tickNumber: 5,
           valueFormatter: (value: number) => formatIndianNumber(value),
         },
@@ -55,7 +57,7 @@ export function PriceChart({ label, product, points }: PriceChartProps) {
             value === null ? '' : formatPrice(value, product.unit),
         },
       ]}
-      sx={{ '& .MuiLineChart-area': { opacity: 0.15 } }}
+      sx={styles.root}
     />
   )
 }

@@ -4,7 +4,6 @@ import Grid from '@mui/material/Grid'
 import { QueryState } from '@/components/common/QueryState'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { tightBlockProps } from '@/components/layout/pageSpacing'
 import { rateCategories } from '@/constants/rateCategories'
 import { CategorySummaryCard } from '@/features/rates/components/CategorySummaryCard'
 import { DateNavigator } from '@/features/rates/components/DateNavigator'
@@ -12,9 +11,10 @@ import { LocationSelects } from '@/features/rates/components/LocationSelects'
 import { UpdatedBar } from '@/features/rates/components/UpdatedBar'
 import { useCurrentPlace } from '@/features/rates/hooks/useCurrentPlace'
 import { useQuotes } from '@/features/rates/hooks/useRates'
-import { FeaturedAds } from '@/features/user/components/FeaturedAds'
+import { AdSlot } from '@/features/user/components/AdSlot'
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore'
 import { setLocation } from '@/store/preferencesSlice'
+import { citiesPageStyles as styles, tightBlockProps } from '@/theme/styles'
 
 /** The main prices of every category in the chosen state or city. */
 export default function CitiesPage() {
@@ -28,19 +28,11 @@ export default function CitiesPage() {
       <PageHeader title="City Wise Prices" Decoration={LocationCityIcon} />
       <PageContainer>
         {/* One row: the date in a quarter from tablets up (at least 240px), only as wide as it needs on phones; the state and city in the rest. Only 2px below the header. */}
-        <Box
-          {...tightBlockProps}
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: 'auto minmax(0, 1fr)', md: 'minmax(240px, 1fr) minmax(0, 3fr)' },
-            gap: { xs: 1, sm: 2 },
-            alignItems: 'center',
-          }}
-        >
+        <Box {...tightBlockProps} sx={styles.dateRow}>
           <DateNavigator narrow />
           <LocationSelects state={state} city={city} onChange={(place) => dispatch(setLocation(place))} />
         </Box>
-        <FeaturedAds wide />
+        <AdSlot position="cities-banner" />
         <QueryState query={query}>
           {({ quotes, updatedAt }) => (
             <>

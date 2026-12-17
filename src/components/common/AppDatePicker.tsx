@@ -5,6 +5,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { usePickerContext } from '@mui/x-date-pickers/hooks'
 import dayjs from 'dayjs'
 import { DATE_FORMAT } from '@/constants/app'
+import { appDatePickerStyles as styles } from '@/theme/styles'
 import { AppButton } from './AppButton'
 
 interface AppDatePickerProps {
@@ -36,16 +37,7 @@ function DateButton({ displayValue, accessibleLabel, compact }: DateButtonProps)
       startIcon={compact ? undefined : <CalendarMonthIcon />}
       aria-label={`${accessibleLabel}: ${displayValue}`}
       onClick={() => setOpen(true)}
-      sx={{
-        bgcolor: 'primary.light',
-        color: 'text.primary',
-        borderRadius: 6,
-        minWidth: 0,
-        flexShrink: 1,
-        whiteSpace: 'normal',
-        // Compact: line breaks in the text are kept, so a date can sit on two short lines.
-        ...(compact && { px: 1, lineHeight: 1.2, whiteSpace: 'pre-line', flexShrink: 0 }),
-      }}
+      sx={styles.button(compact)}
     >
       {displayValue}
     </AppButton>

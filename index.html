@@ -2,19 +2,252 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#062b63" />
     <meta name="description" content="Daily fuel, gold, food and market prices across Indian states and cities." />
-    <title>Bharat Pulse — Prices across India</title>
+    <meta name="application-name" content="infonow" />
+    <meta name="apple-mobile-web-app-title" content="infonow" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>infonow</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <!--
+      Boot screen: the logo builds itself (tile, globe, the "i", the arrow), then "Tap to Know" appears.
+      Shown from the first paint until the first page is ready; src/utils/bootSplash.ts fades it out.
+      Plain CSS and SVG, because it shows before the app's code has loaded. Everything is scoped to
+      #boot-splash and the SVG ids start with "bs-", so nothing clashes with the app.
+    -->
+    <style>
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 50% 45%, #061a4d 0%, #020a24 70%);
+        color: #cfe3ff;
+        font-family: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+      #boot-splash.boot-splash--done {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #boot-splash * { box-sizing: border-box; margin: 0; padding: 0; }
+      #boot-splash .bs-stage { display: flex; flex-direction: column; align-items: center; gap: clamp(28px, 5vh, 48px); }
+      #boot-splash .bs-logo { width: min(56vmin, 340px); height: auto; overflow: visible; }
+
+      /* Every part animates around its own box. */
+      #boot-splash .bs-logo g, #boot-splash .bs-logo path { transform-box: fill-box; }
+
+      #bs-halo { opacity: 0; transform-origin: center; animation: bs-halo 1.6s ease-out 0.1s forwards, bs-halo-pulse 2.4s ease-in-out 3.2s infinite; }
+      #bs-tile { transform-origin: center; opacity: 0; animation: bs-tile-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) 0.1s forwards; }
+      #bs-globe { opacity: 0; animation: bs-fade-in 1s ease 0.6s forwards; }
+      #bs-i-body { transform-origin: 50% 100%; opacity: 0; animation: bs-body-in 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) 0.65s forwards; }
+      #bs-i-head { transform-origin: 50% 100%; opacity: 0; animation: bs-head-in 0.75s cubic-bezier(0.3, 1.6, 0.5, 1) 1.05s forwards; }
+      #boot-splash .bs-reveal { opacity: 0; animation: bs-fade-in 0.01s linear forwards; }
+      #bs-shaft-mask { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: bs-draw 0.85s cubic-bezier(0.55, 0.05, 0.35, 1) 1.55s forwards; }
+      #bs-ribbon-mask { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: bs-draw 0.35s ease-out 2.35s forwards; }
+      #bs-arrow-head { transform-origin: 85% 15%; opacity: 0; transform: scale(0) rotate(-20deg); animation: bs-head-pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) 2.25s forwards; }
+      #bs-spark { opacity: 0; transform-origin: center; animation: bs-spark 0.6s ease-out 2.3s forwards; }
+      #bs-shine { transform: translateX(-70px); animation: bs-shine 1s ease-in-out 2.9s forwards; }
+
+      #boot-splash .bs-loader { width: min(44vmin, 260px); display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; animation: bs-fade-in 0.5s ease 0.4s forwards; }
+      #boot-splash .bs-bar { width: 100%; height: 3px; border-radius: 3px; background: rgba(120, 170, 255, 0.15); overflow: hidden; }
+      #boot-splash .bs-bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #1aa0ff, #5fe6ff 60%, #ffb21c);
+        box-shadow: 0 0 10px #3fb6ff;
+        animation: bs-fill 3.4s cubic-bezier(0.4, 0.1, 0.3, 1) 0.4s forwards;
+      }
+      #boot-splash .bs-status { transition: opacity 0.4s; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: #7fa6e6; }
+
+      #boot-splash .bs-caption {
+        font-size: clamp(18px, 3.2vmin, 24px);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: #e8f3ff;
+        text-shadow: 0 0 14px rgba(70, 170, 255, 0.7);
+        opacity: 0;
+        transform: translateY(8px);
+        animation: bs-caption-in 0.6s ease-out 3.6s forwards, bs-caption-pulse 1.8s ease-in-out 4.3s infinite;
+      }
+      #boot-splash .bs-caption::after {
+        content: '';
+        display: block;
+        height: 2px;
+        margin: 8px auto 0;
+        width: 0;
+        border-radius: 2px;
+        background: linear-gradient(90deg, transparent, #ffb21c, transparent);
+        animation: bs-line 0.6s ease-out 3.9s forwards;
+      }
+
+      @keyframes bs-halo { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 0.9; } 100% { opacity: 0.55; transform: scale(1); } }
+      @keyframes bs-halo-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.85; } }
+      @keyframes bs-tile-in { 0% { opacity: 0; transform: scale(0.35) rotate(-8deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+      @keyframes bs-fade-in { to { opacity: 1; } }
+      @keyframes bs-body-in { 0% { opacity: 0; transform: translateY(14px) scaleY(0.2); } 100% { opacity: 1; transform: none; } }
+      @keyframes bs-head-in { 0% { opacity: 0; transform: translateY(-34px) scale(0.6); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+      @keyframes bs-draw { to { stroke-dashoffset: 0; } }
+      @keyframes bs-head-pop { to { opacity: 1; transform: none; } }
+      @keyframes bs-spark { 0% { opacity: 0; transform: scale(0.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(2.2); } }
+      @keyframes bs-shine { to { transform: translateX(120px); } }
+      @keyframes bs-fill { 0% { width: 0; } 40% { width: 45%; } 70% { width: 72%; } 100% { width: 100%; } }
+      @keyframes bs-caption-in { to { opacity: 1; transform: none; } }
+      @keyframes bs-caption-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+      @keyframes bs-line { to { width: 70%; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash *, #boot-splash *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot-splash" role="status" aria-label="Loading infonow">
+      <div class="bs-stage">
+        <svg class="bs-logo" viewBox="-6 -2 108 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="bs-tile-g" cx="45%" cy="40%" r="70%">
+              <stop offset="0" stop-color="#0a3fb8" />
+              <stop offset="0.55" stop-color="#062a8f" />
+              <stop offset="0.85" stop-color="#0b4fd6" />
+              <stop offset="1" stop-color="#1e8cff" />
+            </radialGradient>
+            <linearGradient id="bs-rim-g" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2f9dff" />
+              <stop offset="0.5" stop-color="#1a6dff" />
+              <stop offset="1" stop-color="#0a3fc0" />
+            </linearGradient>
+            <radialGradient id="bs-head-g" cx="45%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#d9fbff" />
+              <stop offset="0.25" stop-color="#5fe6ff" />
+              <stop offset="0.75" stop-color="#14a6ff" />
+              <stop offset="1" stop-color="#0566e6" />
+            </radialGradient>
+            <linearGradient id="bs-body-g" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0" stop-color="#6ff0ff" />
+              <stop offset="0.35" stop-color="#26c1ff" />
+              <stop offset="0.8" stop-color="#0a86f0" />
+              <stop offset="1" stop-color="#2ab8ff" />
+            </linearGradient>
+            <linearGradient id="bs-arrow-g" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff9a1a" />
+              <stop offset="0.4" stop-color="#ffb020" />
+              <stop offset="0.75" stop-color="#ff8a10" />
+              <stop offset="1" stop-color="#ffc21f" />
+            </linearGradient>
+            <linearGradient id="bs-ribbon-g" x1="0" y1="0" x2="1" y2="-0.4">
+              <stop offset="0" stop-color="#e2560a" />
+              <stop offset="1" stop-color="#ff9a14" />
+            </linearGradient>
+            <radialGradient id="bs-halo-g">
+              <stop offset="0" stop-color="#2f8cff" stop-opacity=".7" />
+              <stop offset="1" stop-color="#2f8cff" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="bs-spark-g">
+              <stop offset="0" stop-color="#fff6c8" />
+              <stop offset=".4" stop-color="#ffc23a" stop-opacity=".8" />
+              <stop offset="1" stop-color="#ff9a1a" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="bs-shine-g" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0" />
+              <stop offset=".5" stop-color="#fff" stop-opacity=".35" />
+              <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <clipPath id="bs-tile-clip"><rect x="13" y="7" width="81" height="80" rx="15" /></clipPath>
+            <mask id="bs-m-shaft" maskUnits="userSpaceOnUse" x="-10" y="20" width="100" height="60">
+              <path
+                id="bs-shaft-mask"
+                pathLength="1"
+                d="M18 40.5 C9 46 4 53 5.5 59.5 C8 66.5 22 65.5 31 64 C46 61 60 55.5 74 49.5"
+                fill="none"
+                stroke="#fff"
+                stroke-width="11"
+                stroke-linecap="round"
+              />
+            </mask>
+            <mask id="bs-m-ribbon" maskUnits="userSpaceOnUse" x="40" y="40" width="50" height="45">
+              <path id="bs-ribbon-mask" pathLength="1" d="M78 52 C76 64 66 73 52 73" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" />
+            </mask>
+          </defs>
+
+          <circle id="bs-halo" cx="53" cy="47" r="58" fill="url(#bs-halo-g)" />
+
+          <g id="bs-tile">
+            <rect x="13" y="7" width="81" height="80" rx="15" fill="url(#bs-rim-g)" />
+            <rect x="15" y="9" width="77" height="76" rx="13.5" fill="url(#bs-tile-g)" />
+            <g id="bs-globe" fill="none" stroke="#3b8cff" stroke-opacity="0.18" stroke-width="0.6">
+              <ellipse cx="50" cy="40" rx="30" ry="24" />
+              <ellipse cx="50" cy="40" rx="15" ry="24" />
+              <path d="M20 40 H80 M24 28 H76 M24 52 H76" />
+              <path d="M24 22 q6 -4 12 0 q4 6 -2 10 q-6 2 -10 -4z M58 16 q10 -2 16 4 q-4 6 -10 4 z" fill="#3b8cff" fill-opacity="0.15" stroke="none" />
+            </g>
+          </g>
+
+          <g mask="url(#bs-m-ribbon)" class="bs-reveal" style="animation-delay: 2.35s">
+            <path d="M51 70.5 C58 69 66 65 72 57 L76 51 L80 56 C76 67 67 75 55 75.5 C52.5 75.5 50.5 73 51 70.5 Z" fill="url(#bs-ribbon-g)" />
+          </g>
+
+          <g id="bs-i-body">
+            <path
+              d="M23 58 C29 48 39 38 50 34 C56 31.5 63 33 62 40 C61 48 56 56 57 66 C58 74 54 80 48 80 C41 80 37.5 74 38.5 66 C39.5 58 44 52 43.5 46 C37 48 29 52 23 58 Z"
+              fill="url(#bs-body-g)"
+            />
+            <path d="M46 37 C50 34.5 56 34 58 36" fill="none" stroke="#e6feff" stroke-opacity="0.7" stroke-width="1.2" stroke-linecap="round" />
+          </g>
+          <g id="bs-i-head">
+            <ellipse cx="57" cy="23" rx="8.2" ry="7.6" fill="url(#bs-head-g)" />
+            <ellipse cx="55.5" cy="19.5" rx="4.5" ry="2.2" fill="#ffffff" fill-opacity="0.55" />
+          </g>
+
+          <g>
+            <g mask="url(#bs-m-shaft)" class="bs-reveal" style="animation-delay: 1.55s">
+              <path
+                d="M17 41 C11 44 8 50 9 56 C10 62 18 63 28 61 C44 58 58 52 70 46.5 L74.5 55 C60 60 44 65 28 67.5 C14 69.5 3 68 2 59 C1.5 51 8 44 17 41 Z"
+                fill="url(#bs-arrow-g)"
+              />
+            </g>
+            <g id="bs-arrow-head">
+              <path d="M68.5 38 L93.5 39.5 L76 59 L74.5 51 Z" fill="#ffb21c" />
+              <path d="M68.5 38 L93.5 39.5 L74.5 51 Z" fill="#ffd040" fill-opacity="0.8" />
+            </g>
+          </g>
+          <circle id="bs-spark" cx="92" cy="40" r="9" fill="url(#bs-spark-g)" />
+
+          <g clip-path="url(#bs-tile-clip)" style="pointer-events: none">
+            <rect id="bs-shine" x="0" y="-20" width="22" height="140" fill="url(#bs-shine-g)" style="transform-box: view-box" />
+          </g>
+        </svg>
+
+        <div class="bs-loader" aria-hidden="true">
+          <div class="bs-bar"><i></i></div>
+          <div class="bs-status" id="bs-status">Starting</div>
+        </div>
+        <div class="bs-caption notranslate" translate="no" aria-hidden="true">Tap to Know</div>
+      </div>
+      <script>
+        // "Starting", then "Loading"; the status line fades as the caption comes in.
+        ;(function () {
+          var status = document.getElementById('bs-status')
+          setTimeout(function () { status.textContent = 'Loading' }, 1500)
+          setTimeout(function () { status.style.opacity = 0 }, 3200)
+        })()
+      </script>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

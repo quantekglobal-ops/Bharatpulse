@@ -2,6 +2,7 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import type { ReactNode } from 'react'
 import { AppTypography } from '@/components/common/AppTypography'
+import { recordHeadingStyles as styles } from '@/theme/styles'
 import { Highlight } from './Highlight'
 import { SaveButton } from './SaveButton'
 
@@ -19,10 +20,10 @@ interface RecordHeadingProps {
 /** Top of every record card: title and Save button. */
 export function RecordHeading({ id, title, eyebrow, badges, saveName = title }: RecordHeadingProps) {
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
-      <Box sx={{ flex: 1, minWidth: 0 }}>
+    <Stack direction="row" spacing={1} sx={styles.root}>
+      <Box sx={styles.body}>
         {badges && (
-          <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
+          <Stack direction="row" sx={styles.badges}>
             {badges}
           </Stack>
         )}
@@ -31,7 +32,7 @@ export function RecordHeading({ id, title, eyebrow, badges, saveName = title }: 
             <Highlight text={eyebrow} />
           </AppTypography>
         )}
-        <AppTypography variant="subtitle1" component="h3" sx={{ overflowWrap: 'anywhere' }}>
+        <AppTypography variant="subtitle1" component="h3" sx={styles.title}>
           <Highlight text={title} />
         </AppTypography>
       </Box>

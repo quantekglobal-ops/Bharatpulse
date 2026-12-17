@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack'
 import { AppChip } from '@/components/common/AppChip'
+import { filterChipsStyles as styles } from '@/theme/styles'
 import type { Category } from '@/types/category'
 
 interface FilterChipsProps {
@@ -18,18 +19,19 @@ export function FilterChips({ category: { filter, columns }, value, onChange }: 
   return (
     <Stack
       direction="row"
-      spacing={1}
+      spacing={0.75}
       role="group"
       aria-label="Filter"
-      sx={{ overflowX: 'auto', px: 2, py: 1, borderBottom: 1, borderColor: 'divider', bgcolor: 'background.default' }}
+      sx={styles.root}
     >
-      <AppChip label="All Values" selected={value === null} onClick={() => onChange(null)} />
+      <AppChip label="All Values" selected={value === null} onClick={() => onChange(null)} sx={styles.chip} />
       {filter.options.map((option) => (
         <AppChip
           key={option}
           label={labelFor(option)}
           selected={value === option}
           onClick={() => onChange(option)}
+          sx={styles.chip}
         />
       ))}
     </Stack>

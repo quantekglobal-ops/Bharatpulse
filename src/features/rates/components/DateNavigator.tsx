@@ -9,6 +9,7 @@ import { AppIconButton } from '@/components/common/AppIconButton'
 import { DATE_FORMAT, HISTORY_DAYS, LATEST_DATE } from '@/constants/app'
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore'
 import { setDate } from '@/store/preferencesSlice'
+import { dateNavigatorStyles as styles } from '@/theme/styles'
 import { formatDate } from '@/utils/date'
 
 const shift = (date: string, days: number) => dayjs(date).add(days, 'day').format(DATE_FORMAT)
@@ -19,8 +20,6 @@ interface DateNavigatorProps {
   narrow?: boolean
 }
 
-/** 28px arrows: still above the 24px smallest touch target. */
-const slimArrow = { p: 0.25, minWidth: 28, minHeight: 28 }
 
 /** Chooses the day whose rates are shown on the City Wise Prices screen. */
 export function DateNavigator({ narrow = false }: DateNavigatorProps) {
@@ -38,7 +37,7 @@ export function DateNavigator({ narrow = false }: DateNavigatorProps) {
     <AppIconButton
       label="Previous day"
       size={isNarrow ? 'small' : 'medium'}
-      sx={isNarrow ? slimArrow : undefined}
+      sx={isNarrow ? styles.slimArrow : undefined}
       disabled={date <= OLDEST_DATE}
       onClick={() => dispatch(setDate(shift(date, -1)))}
     >
@@ -49,7 +48,7 @@ export function DateNavigator({ narrow = false }: DateNavigatorProps) {
     <AppIconButton
       label="Next day"
       size={isNarrow ? 'small' : 'medium'}
-      sx={isNarrow ? slimArrow : undefined}
+      sx={isNarrow ? styles.slimArrow : undefined}
       disabled={date >= LATEST_DATE}
       onClick={() => dispatch(setDate(shift(date, 1)))}
     >
@@ -59,7 +58,7 @@ export function DateNavigator({ narrow = false }: DateNavigatorProps) {
 
   if (isNarrow) {
     return (
-      <Stack direction="row" sx={{ alignItems: 'center', minWidth: 0 }}>
+      <Stack direction="row" sx={styles.narrow}>
         {previous}
         <AppDatePicker
           compact
@@ -76,7 +75,7 @@ export function DateNavigator({ narrow = false }: DateNavigatorProps) {
   }
 
   return (
-    <Stack direction="row" spacing={{ xs: 0, sm: 1 }} sx={{ alignItems: 'center', maxWidth: 480, width: '100%', mx: 'auto' }}>
+    <Stack direction="row" spacing={{ xs: 0, sm: 1 }} sx={styles.wide}>
       {previous}
       <AppDatePicker
         label="Choose a date"

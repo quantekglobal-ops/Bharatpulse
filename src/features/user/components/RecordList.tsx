@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box'
+import { recordListStyles as styles } from '@/theme/styles'
 import type { Category, RecordRow } from '@/types/category'
 import { RecordCard } from './RecordCard'
 import { RecordTable } from './RecordTable'
@@ -19,20 +20,11 @@ export function RecordList({ category, rows, view = 'cards', onlyColumn }: Recor
   return (
     <>
       {isTable && (
-        <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+        <Box sx={styles.table}>
           <RecordTable category={category} rows={rows} onlyColumn={onlyColumn} />
         </Box>
       )}
-      <Box
-        component="ul"
-        sx={{
-          display: { xs: 'block', md: isTable ? 'none' : 'grid' },
-          gridTemplateColumns: { md: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' },
-          gap: 1.5,
-          p: { md: 2 },
-          '& > li + li': { borderTop: { xs: 1, md: 0 }, borderColor: { xs: 'divider' } },
-        }}
-      >
+      <Box component="ul" sx={styles.cards(isTable)}>
         {rows.map((row) => (
           <li key={row.id}>
             <RecordCard category={category} row={row} onlyColumn={onlyColumn} />

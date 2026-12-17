@@ -4,7 +4,9 @@ import CardActionArea from '@mui/material/CardActionArea'
 import { useTheme } from '@mui/material/styles'
 import type { SxProps, Theme } from '@mui/material/styles'
 import type { ResponsiveStyleValue } from '@mui/system'
-import { Link } from 'react-router-dom'
+import { appImageAdStyles as styles } from '@/theme/styles'
+import { sizes } from '@/theme/tokens'
+import { adLinkProps } from '@/utils/adLink'
 import { AppChip } from './AppChip'
 
 export interface AppImageAdProps {
@@ -14,8 +16,10 @@ export interface AppImageAdProps {
   mobileSrc?: string
   /** What the image says, for screen readers and when it fails to load. */
   alt: string
-  /** Route the ad opens. */
+  /** Route the ad opens, or a web address, opened in a new tab. */
   to: string
+  /** Runs when the banner is tapped, e.g. to count the click. */
+  onClick?: () => void
   /** Marks the banner as advertising. */
   label?: string
   /** eager: load now, for images that are about to be seen, such as in a carousel. */
@@ -25,30 +29,18 @@ export interface AppImageAdProps {
   sx?: SxProps<Theme>
 }
 
-const DEFAULT_HEIGHT = { xs: 76, sm: 88, md: 104 }
-
 /** Clickable banner image marked as an ad. */
-export function AppImageAd({ src, mobileSrc, alt, to, label = 'Ad', loading = 'lazy', height = DEFAULT_HEIGHT, sx }: AppImageAdProps) {
+export function AppImageAd({ src, mobileSrc, alt, to, onClick, label = 'Ad', loading = 'lazy', height = sizes.adBanner, sx }: AppImageAdProps) {
   const theme = useTheme()
   return (
-    <Card component="aside" aria-label={label} sx={[{ position: 'relative' }, ...(Array.isArray(sx) ? sx : [sx])]}>
-      <CardActionArea component={Link} to={to}>
+    <Card component="aside" aria-label={label} sx={[styles.root, ...(Array.isArray(sx) ? sx : [sx])]}>
+      <CardActionArea {...adLinkProps(to)} onClick={onClick}>
         <picture>
           {mobileSrc && <source media={theme.breakpoints.down('sm').replace('@media ', '')} srcSet={mobileSrc} />}
-          <Box
-            component="img"
-            src={src}
-            alt={alt}
-            loading={loading}
-            sx={{ display: 'block', width: '100%', height, objectFit: 'cover' }}
-          />
+          <Box component="img" src={src} alt={alt} loading={loading} sx={styles.image(height)} />
         </picture>
       </CardActionArea>
-      <AppChip
-        label={label}
-        size="small"
-        sx={{ position: 'absolute', top: { xs: 4, sm: 8 }, right: { xs: 4, sm: 8 }, pointerEvents: 'none', bgcolor: 'background.paper' }}
-      />
+      <AppChip label={label} size="small" sx={styles.label} />
     </Card>
   )
 }
