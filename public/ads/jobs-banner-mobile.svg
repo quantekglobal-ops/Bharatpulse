@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Government job notifications">
+  <!-- Sample house ad, made from gold-banner for phones: fewer, larger words. Keep the text inside x 50 to 350: narrow phones crop the sides. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123A2A"/>
+      <stop offset="0.6" stop-color="#14532D"/>
+      <stop offset="1" stop-color="#15803D"/>
+    </linearGradient>
+    <radialGradient id="coin" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FDE68A"/>
+      <stop offset="0.6" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#B45309"/>
+    </radialGradient>
+    <radialGradient id="silver" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#CBD5E1"/>
+      <stop offset="1" stop-color="#64748B"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="110" fill="url(#bg)"/>
+  <circle cx="380" cy="100" r="46" fill="#FFFFFF" opacity="0.12"/>
+  <circle cx="356" cy="78" r="18" fill="url(#silver)"/>
+  <circle cx="86" cy="56" r="30" fill="url(#coin)"/>
+  <circle cx="86" cy="56" r="23" fill="none" stroke="#FFF4DC" stroke-width="3" opacity="0.8"/>
+  <g transform="translate(86 56) scale(1)"><rect x="-13" y="-6" width="26" height="17" rx="3" fill="#062B63"/><rect x="-6" y="-12" width="12" height="7" rx="2" fill="none" stroke="#062B63" stroke-width="3"/></g>
+  <text x="128" y="44" font-family="Roboto, Arial, sans-serif" font-size="27" font-weight="700" fill="#FFFFFF">Govt Jobs</text>
+  <text x="128" y="68" font-family="Roboto, Arial, sans-serif" font-size="18" fill="#E8F0FE">Last dates &amp; exams</text>
+  <rect x="128" y="76" width="100" height="24" rx="12" fill="#F59E0B"/>
+  <text x="178" y="93" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#062B63">View ›</text>
+</svg>
