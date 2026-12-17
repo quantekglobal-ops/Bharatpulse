@@ -112,7 +112,6 @@ export const offerStripStyles = {
   root: (theme: Theme) => ({ pb: 2, color: 'header.contrastText', background: theme.palette.gradients.header }),
   header: { alignItems: 'center', flexWrap: 'wrap', px: 2, py: 1 },
   title: { flex: '1 1 auto' },
-  pause: { flexShrink: 1, whiteSpace: 'normal' },
 } satisfies StyleSheet
 
 export const quickLinksStyles = {
