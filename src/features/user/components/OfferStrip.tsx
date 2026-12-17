@@ -1,8 +1,8 @@
-import PauseIcon from '@mui/icons-material/Pause'
-import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+//import PauseIcon from '@mui/icons-material/Pause'
+//import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import Stack from '@mui/material/Stack'
 import { useState } from 'react'
-import { AppIconButton } from '@/components/common/AppIconButton'
+//import { AppIconButton } from '@/components/common/AppIconButton'
 import { AppCard } from '@/components/common/AppCard'
 import { AppChip } from '@/components/common/AppChip'
 import { AppMarquee } from '@/components/common/AppMarquee'
@@ -39,9 +39,9 @@ export function OfferStrip({ position }: OfferStripProps) {
           Partner Offers &amp; Alerts
         </AppTypography>
         {/* Icon only; its name and tooltip say what it does. */}
-        <AppIconButton label={paused ? 'Resume ads' : 'Pause ads'} size="small" onClick={() => setPaused(!paused)}>
+        {/* <AppIconButton label={paused ? 'Resume ads' : 'Pause ads'} size="small" onClick={() => setPaused(!paused)}>
           {paused ? <PlayArrowIcon fontSize="small" /> : <PauseIcon fontSize="small" />}
-        </AppIconButton>
+        </AppIconButton> */}
       </Stack>
       <AppMarquee duration={32} paused={paused} copies={3}>
         {(isCopy) => ads.map(({ ad, to }) => <OfferCard key={ad.id} offer={ad} to={to} onClick={() => trackAdClick(ad.id, position)} isCopy={isCopy} />)}
