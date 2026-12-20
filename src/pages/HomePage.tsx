@@ -24,7 +24,7 @@ export default function HomePage() {
       <PageContainer>
         {/* One row: the date in a quarter from tablets up (at least 240px, so it stays readable), only as wide as it needs on phones; the image ads in the rest. */}
         <Box sx={styles.dateRow}>
-          <DateNavigator narrow />
+          <DateNavigator narrow calendar />
           <AdSlot position="home-banner" />
         </Box>
         <CategoryTiles

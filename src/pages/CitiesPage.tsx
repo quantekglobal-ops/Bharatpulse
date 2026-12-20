@@ -29,7 +29,7 @@ export default function CitiesPage() {
       <PageContainer>
         {/* One row: the date in a quarter from tablets up (at least 240px), only as wide as it needs on phones; the state and city in the rest. Only 2px below the header. */}
         <Box {...tightBlockProps} sx={styles.dateRow}>
-          <DateNavigator narrow />
+          <DateNavigator narrow calendar />
           <LocationSelects state={state} city={city} onChange={(place) => dispatch(setLocation(place))} />
         </Box>
         <AdSlot position="cities-banner" />

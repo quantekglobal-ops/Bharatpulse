@@ -42,6 +42,40 @@ export const appDatePickerStyles = {
     // Compact: line breaks in the text are kept, so a date can sit on two short lines.
     ...(compact && { px: 1, lineHeight: lineHeight.tight, whiteSpace: 'pre-line', flexShrink: 0 }),
   }),
+  /** A small calendar page: the month in red and the day on one line, the year under them. */
+  calendar: (theme: Theme) => ({
+    flexShrink: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    minWidth: 64,
+    px: 0.75,
+    py: 0.5,
+    overflow: 'hidden',
+    borderRadius: radii.sm,
+    border: 1,
+    borderColor: 'divider',
+    bgcolor: 'background.paper',
+    color: 'text.primary',
+    boxShadow: 1,
+    lineHeight: 1.1,
+    textAlign: 'center',
+    '&.Mui-focusVisible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2 },
+    '@media (hover: hover)': { '&:hover': { boxShadow: 3 } },
+  }),
+  /** Month and day: one line in one font and size. Capitals, so the month stands as tall as the digits. */
+  calendarTop: {
+    display: 'flex',
+    alignItems: 'baseline',
+    justifyContent: 'center',
+    gap: 0.5,
+    whiteSpace: 'nowrap',
+    fontSize: '1rem',
+    fontWeight: 'fontWeightBold',
+    lineHeight: 1.2,
+  },
+  // Red text in every theme: the error colour is the red each theme keeps readable.
+  calendarMonth: { color: 'error.main', textTransform: 'uppercase' },
+  calendarYear: { fontSize: '0.6875rem', fontWeight: 'fontWeightMedium', color: 'text.secondary' },
 } satisfies StyleSheet
 
 export const appDrawerStyles = {

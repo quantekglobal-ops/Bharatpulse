@@ -18,11 +18,13 @@ const OLDEST_DATE = shift(LATEST_DATE, 1 - HISTORY_DAYS)
 interface DateNavigatorProps {
   /** On phones and tablets: slim arrows either side of a short date on two lines, to fit a narrow column. */
   narrow?: boolean
+  /** With `narrow`, on phones and tablets: the date as a small calendar page (month, day, year). */
+  calendar?: boolean
 }
 
 
 /** Chooses the day whose rates are shown on the City Wise Prices screen. */
-export function DateNavigator({ narrow = false }: DateNavigatorProps) {
+export function DateNavigator({ narrow = false, calendar = false }: DateNavigatorProps) {
   const date = useAppSelector((state) => state.preferences.date)
   const dispatch = useAppDispatch()
   const theme = useTheme()
@@ -62,9 +64,10 @@ export function DateNavigator({ narrow = false }: DateNavigatorProps) {
         {previous}
         <AppDatePicker
           compact
+          calendar={calendar}
           label="Choose a date"
           value={date}
-          displayValue={dayjs(date).format('DD MMM[\n]YYYY')}
+          displayValue={calendar ? `${formatDate(date)}${suffix}` : dayjs(date).format('DD MMM[\n]YYYY')}
           min={OLDEST_DATE}
           max={LATEST_DATE}
           onChange={(next) => dispatch(setDate(next))}
